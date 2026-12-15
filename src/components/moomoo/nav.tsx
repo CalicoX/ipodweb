@@ -214,7 +214,9 @@ export function MoomooNav({ items }: { items: readonly NavItem[] }) {
     };
 
     /** Re-measure after a layout change; the slot holds the list's old height while docked. */
-    const onResize = () => {
+    let layoutWidth = window.innerWidth;
+    const measureNav = () => {
+      layoutWidth = window.innerWidth;
       edge = barBottom();
       if (docked) {
         nav.setAttribute("data-snap", "");
@@ -229,6 +231,13 @@ export function MoomooNav({ items }: { items: readonly NavItem[] }) {
       placePill(false);
       follow(false);
       schedule();
+    };
+
+    const onResize = () => {
+      // Mobile browser chrome changes height during a swipe. Keep the
+      // docked bar in place instead of putting it back into the document.
+      if (window.innerWidth === layoutWidth) schedule();
+      else measureNav();
     };
 
     clickRef.current = (event) => {
@@ -249,7 +258,7 @@ export function MoomooNav({ items }: { items: readonly NavItem[] }) {
     update();
     window.addEventListener("app-scroll", onScroll);
     window.addEventListener("resize", onResize);
-    void document.fonts?.ready.then(onResize);
+    void document.fonts?.ready.then(measureNav);
 
     return () => {
       window.removeEventListener("app-scroll", onScroll);

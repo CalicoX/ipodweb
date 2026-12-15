@@ -707,7 +707,19 @@
   }
 }
 
-/* Native dialog scrolling also locks the document in reduced-motion mode. */
+@media (max-width: 767px), (pointer: coarse) {
+  html {
+    overscroll-behavior-y: none;
+    /* Resizing a sticky scene must not move the document under a swipe. */
+    overflow-anchor: none;
+  }
+  /* Keep native scroll targets stable as the last sections come into view. */
+  .ipo-slide {
+    content-visibility: visible;
+  }
+}
+
+/* Lock the document behind the dialog even without Lenis. */
 html:has(.pod-movie[open]) {
   overflow: clip;
 }
