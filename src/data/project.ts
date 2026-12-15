@@ -13,12 +13,12 @@ export type IpodProject = {
 export const IPOD_PROJECT: IpodProject = {
   slug: "ipod-classic",
   index: "15",
-  title: "iPod Classic",
+  title: "PocketPod",
   titleZh: "复古转盘播放器",
   categoryLabel: "UI Design",
   year: "2026",
   client: "个人项目",
   role: "设计 · Android 开发",
   summary:
-    "在 Android 手机上重现经典 iPod Classic：竖屏用点按转盘浏览本地音乐，横屏切换成带实时波形的台式收音机。",
+    "PocketPod 是一款安卓复古音乐播放器。用转盘挑歌，横过手机听磁带、黑胶和 CD。支持本地无损音乐和网易云音乐。",
 };

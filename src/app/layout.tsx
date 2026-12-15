@@ -1,49 +1,33 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Noto_Sans_SC } from "next/font/google";
-
 import { SmoothScroll } from "@/components/smooth-scroll";
-import { IPOD_PROJECT } from "@/data/project";
+import { description, name, siteURL, title } from "@/lib/pocketpod";
 import "./globals.css";
-
-// PingFang is first in the CSS stack. Other platforms fetch only the
-// unicode-range slices they actually use, without preloading the CJK font.
-const notoSansSC = Noto_Sans_SC({
-  variable: "--font-noto-sans-sc",
-  preload: false,
-  display: "swap",
-  adjustFontFallback: false,
-});
-
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-});
+import "./pocketpod.css";
 
 export const metadata: Metadata = {
-  title: `${IPOD_PROJECT.title} — ${IPOD_PROJECT.titleZh}`,
-  description: IPOD_PROJECT.summary,
+  metadataBase: siteURL,
+  title,
+  description,
+  applicationName: name,
+  alternates: { canonical: "/" },
+  robots: { index: true, follow: true },
+  openGraph: {
+    type: "website",
+    url: "/",
+    title,
+    description,
+    siteName: name,
+    locale: "zh_CN",
+    images: [{ url: "/pod/share.jpg", width: 1200, height: 630, alt: "PocketPod 安卓随身听与经典转盘" }],
+  },
+  twitter: { card: "summary_large_image", title, description, images: ["/pod/share.jpg"] },
 };
 
-export const viewport: Viewport = {
-  themeColor: "#000000",
-};
+export const viewport: Viewport = { themeColor: "#000000" };
 
-const CRITICAL_CSS = `html{background:#000000;color:#f5f5f7;color-scheme:dark}a{color:inherit}`;
-
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang="zh-CN"
-      suppressHydrationWarning
-      className={`${inter.variable} ${notoSansSC.variable} dark h-full antialiased`}
-    >
-      <head>
-        <style dangerouslySetInnerHTML={{ __html: CRITICAL_CSS }} />
-      </head>
+    <html lang="zh-CN" className="dark h-full antialiased" suppressHydrationWarning>
       <body className="min-h-full" suppressHydrationWarning>
         <SmoothScroll>{children}</SmoothScroll>
       </body>

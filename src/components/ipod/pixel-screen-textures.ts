@@ -36,14 +36,24 @@ const TONE_SPECS: Record<string, ToneSpec> = {
   rose: { photo: "p02", alignY: 0.56, deg: 150, stops: ["rgba(70,20,28,0.03)", "rgba(70,20,28,0.4)"], fallback: "#881337" },
 };
 
+// The same artwork appears on several independently mounted WebGL stages.
+// Share the source, never the GPU texture or its disposal lifecycle.
+const artwork = new Map<string, Promise<HTMLImageElement | null>>();
 function loadImage(src: string): Promise<HTMLImageElement | null> {
-  return new Promise((resolve) => {
+  const existing = artwork.get(src);
+  if (existing) return existing;
+  const result = new Promise<HTMLImageElement | null>((resolve) => {
     const img = new Image();
     img.crossOrigin = "anonymous";
     img.onload = () => resolve(img);
-    img.onerror = () => resolve(null);
+    img.onerror = () => {
+      artwork.delete(src);
+      resolve(null);
+    };
     img.src = src;
   });
+  artwork.set(src, result);
+  return result;
 }
 
 function roundRectPath(
@@ -929,15 +939,18 @@ export class RadioDeckCanvasController {
     return TRACKS[this.trackIndex];
   }
 
-  step(deltaMs: number, nowMs: number) {
+  // Keep transport time running when the shader shows only the portrait
+  // texture. A deferred paint is flushed on the first visible blend frame.
+  step(deltaMs: number, nowMs: number, visible = true) {
     if (this.playing) {
       if (this.positionMs < this.track.durationMs) {
         this.positionMs = Math.min(this.track.durationMs, this.positionMs + deltaMs);
       } else {
         this.playing = false;
       }
-      this.paint(nowMs);
-    } else if (this.lastPaintSec < 0 || this.transStart >= 0) {
+      if (visible) this.paint(nowMs);
+      else this.lastPaintSec = -1;
+    } else if (visible && (this.lastPaintSec < 0 || this.transStart >= 0)) {
       this.paint(nowMs);
     }
   }
@@ -1082,18 +1095,28 @@ export class RadioDeckCanvasController {
       ctx.stroke();
     }
 
-    // 280 waveform bars
+    // The bars are disjoint and sorted by x. Only the playhead can
+    // split the stroke into two colours, so keep one path per colour.
     ctx.lineCap = "round";
+    ctx.lineWidth = Math.max(0.5, step * 0.48);
+    ctx.beginPath();
+    let played = true;
     for (let i = 0; i < 280; i += 1) {
       const x = wLeft + i * step + step * 0.5;
       const amp = wave[i] * pulse * waveH * 0.38;
-      ctx.beginPath();
-      ctx.strokeStyle = x <= playX ? "#3a3a3e" : "#b6b6bc";
-      ctx.lineWidth = Math.max(0.5, step * 0.48);
+      if (played && x > playX) {
+        if (i > 0) {
+          ctx.strokeStyle = "#3a3a3e";
+          ctx.stroke();
+          ctx.beginPath();
+        }
+        played = false;
+      }
       ctx.moveTo(x, midY - amp);
       ctx.lineTo(x, midY + amp);
-      ctx.stroke();
     }
+    ctx.strokeStyle = played ? "#3a3a3e" : "#b6b6bc";
+    ctx.stroke();
 
     // Red playhead + inverted triangle
     ctx.lineCap = "butt";

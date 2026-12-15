@@ -15,7 +15,9 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 import type { IpodProject } from "@/data/project";
 import { scrollAppTo } from "@/lib/app-scroll";
-import { site } from "@/lib/site";
+import { Journey } from "../pocketpod/journey";
+import { GetPod, HeroTools, Questions, Ribbon } from "../pocketpod/controls";
+import { Skins } from "../pocketpod/skins";
 
 import { MoomooNav, type NavItem } from "../moomoo/nav";
 import {
@@ -52,7 +54,7 @@ function IpodWheelMark({ className }: { className?: string }) {
 
 function IpodLogo({ className }: { className?: string }) {
   return (
-    <span className={["moo-ui moo-ui-logo", className].filter(Boolean).join(" ")} role="img" aria-label="Pod Classic Audio Player">
+    <span className={["moo-ui moo-ui-logo", className].filter(Boolean).join(" ")} role="img" aria-label="PocketPod">
       <IpodWheelMark className="moo-ui-logo-bull" />
       <span className="moo-ui-logo-words" aria-hidden>
         <span className="moo-ui-logo-word">Pod</span>
@@ -69,9 +71,9 @@ function IpodLockup({ className }: { className?: string }) {
       <i aria-hidden />
       <span className="moo-ui moo-ui-lockup-title" aria-hidden>
         <b>
-          iPod <em>Classic</em>
+          Pocket<em>Pod</em>
         </b>
-        <small>Android Redesign</small>
+        <small>Android</small>
       </span>
     </span>
   );
@@ -168,7 +170,8 @@ function IpodRoot({
       event.preventDefault();
       history.pushState(history.state, "", link.hash);
       target.focus({ preventScroll: true });
-      const top = target.getBoundingClientRect().top + window.scrollY - barOffset();
+      const offset = target.classList.contains("pod-jump") ? 0 : barOffset();
+      const top = target.getBoundingClientRect().top + window.scrollY - offset;
       if (reduceMotion) {
         window.scrollTo({ top, behavior: "instant" });
       } else {
@@ -261,73 +264,12 @@ function IpodRoot({
         }
       }
 
-      // Hero entrance sheen, release count-up, and scroll depth exit
-      const heroCopy = root.querySelector<HTMLElement>(".ipo-hero-copy");
+      // The first screen keeps its original blueprint and sheen. The scroll
+      // journey takes over its exit, so only one transform moves the wheel.
       const heroEm = root.querySelector<HTMLElement>(".ipo-hero-title em");
-      const heroBp = root.querySelector<HTMLElement>(".ipo-hero-bp-stage");
-      const heroDeviceLayer = root.querySelector<HTMLElement>(".ipo-hero-device-layer");
-      const heroControls = root.querySelector<HTMLElement>(".ipo-hero-controls");
-
       if (heroEm) {
-        gsap.fromTo(
-          heroEm,
-          { "--em-pos": "120%" },
-          { "--em-pos": "-20%", duration: 1.5, delay: 0.25, ease: "power2.inOut" },
-        );
-      }
-
-      if (heroCopy) {
-        gsap.to(heroCopy, {
-          yPercent: -18,
-          scale: 0.95,
-          opacity: 0,
-          ease: "none",
-          scrollTrigger: {
-            trigger: ".ipo-hero",
-            start: "top top",
-            end: "62% top",
-            scrub: true,
-          },
-        });
-      }
-      if (heroBp) {
-        gsap.to(heroBp, {
-          scale: 1.07,
-          opacity: 0,
-          ease: "none",
-          scrollTrigger: {
-            trigger: ".ipo-hero",
-            start: "top top",
-            end: "75% top",
-            scrub: true,
-          },
-        });
-      }
-      if (heroDeviceLayer) {
-        gsap.to(heroDeviceLayer, {
-          yPercent: -7,
-          scale: 1.04,
-          ease: "none",
-          scrollTrigger: {
-            trigger: ".ipo-hero",
-            start: "top top",
-            end: "bottom top",
-            scrub: true,
-          },
-        });
-      }
-      if (heroControls) {
-        gsap.to(heroControls, {
-          opacity: 0,
-          y: -12,
-          ease: "none",
-          scrollTrigger: {
-            trigger: ".ipo-hero",
-            start: "top top",
-            end: "45% top",
-            scrub: true,
-          },
-        });
+        gsap.fromTo(heroEm, { "--em-pos": "120%" },
+          { "--em-pos": "-20%", duration: 1.5, delay: 0.25, ease: "power2.inOut" });
       }
 
       // Desktop (≥ 1024px) 3-column pinned Apple XDR choreographies
@@ -911,20 +853,23 @@ function Hero() {
   return (
     <section
       ref={heroRef}
-      className="ipo-hero"
+      className="ipo-hero pod-scene" data-view={stageMode}
       aria-labelledby="ipo-title"
       onPointerMove={onHeroPointerMove}
     >
       <HeroMagneticDots />
+      <HeroTools />
       <div className="ipo-hero-copy">
         <h1 id="ipo-title" className="ipo-hero-title">
-          iPod <em>Classic</em>
+          Pocket<em>Pod</em>
         </h1>
-        <p className="ipo-hero-sub type-lead">经典的转盘和收音机，装进你的安卓手机。</p>
+        <p className="ipo-hero-sub type-lead">把经典随身听，装回你的安卓手机。</p>
       </div>
 
       <div ref={stageRef} className="ipo-hero-stage">
         <div className="ipo-hero-glow" aria-hidden />
+        <Ribbon />
+        <span className="pod-focus" aria-hidden/>
         <div className="ipo-hero-bp-stage" aria-hidden="true">
           {bpRun ? (
             <HeroBlueprint
@@ -967,6 +912,7 @@ function Hero() {
             90° 横屏收音机
           </button>
         </div>
+        <a className="pod-explore" href="#pod-wind">滚动穿越播放模式 <span aria-hidden>↓</span></a>
       </div>
     </section>
   );
@@ -976,10 +922,10 @@ function Hero() {
 
 const TOC_ITEMS: NavItem[] = [
   { id: "ipo-shell", index: "01", title: "转盘与屏幕", sub: "点按转盘与液晶屏" },
-  { id: "ipo-portrait", index: "02", title: "竖屏界面", sub: "四大经典页面" },
+  { id: "ipo-portrait", index: "02", title: "竖屏界面", sub: "四大界面与九套皮肤" },
   { id: "ipo-landscape", index: "03", title: "横屏收音机", sub: "横屏台式收音机" },
-  { id: "ipo-features", index: "04", title: "核心功能", sub: "播放、传歌与小游戏" },
-  { id: "ipo-summary", index: "05", title: "项目总结", sub: "功能回顾" },
+  { id: "ipo-features", index: "04", title: "核心功能", sub: "网易云、传歌与游戏" },
+  { id: "ipo-summary", index: "05", title: "功能总览", sub: "常见问题与安装" },
 ];
 
 function Overview({ work }: { work: IpodProject }) {
@@ -995,10 +941,10 @@ function Overview({ work }: { work: IpodProject }) {
           <dl className="moo-meta">
             {(
               [
-                ["年份", work.year],
-                ["性质", work.client],
-                ["角色", work.role],
-                ["分类", work.categoryLabel],
+                ["系统要求", "Android 8.0+"],
+                ["音乐来源", "本地 / 网易云音乐"],
+                ["竖屏外观", <a key="skins" href="#pod-skins">九套皮肤 ↗</a>],
+                ["横屏播放", <a key="modes" href="#pod-wind">五种模式 ↗</a>],
               ] as Array<[string, ReactNode]>
             ).map(([label, value]) => (
               <div key={label}>
@@ -1113,8 +1059,8 @@ const PORTRAIT_SHOWCASE: Array<{
     tag: "01 / Split Menu",
     skinName: "Classic Silver · 阳极氧化银",
     title: "左右分屏主菜单",
-    desc: "左边是 11 项功能菜单和蓝色高亮条，右边展示当前播放的专辑封面与倒影，还原第 6 代 iPod Classic 的经典布局。",
-    pills: ["11 项菜单", "封面倒影"],
+    desc: "左边用蓝色高亮条选中菜单，右边显示正在播放的专辑封面与倒影。转动滚轮，就能浏览音乐、照片和视频。",
+    pills: ["转盘选单", "封面倒影"],
   },
   {
     id: "np",
@@ -1122,7 +1068,7 @@ const PORTRAIT_SHOWCASE: Array<{
     tag: "02 / Now Playing",
     skinName: "Classic Silver · 阳极氧化银",
     title: "正在播放与歌词",
-    desc: "左侧专辑封面微微侧倾，右侧歌词随音乐进度自动滚动并高亮当前句；长按转盘中心键即可快进或快退 5 秒。",
+    desc: "左侧的专辑封面微微侧倾，右侧歌词随播放进度滚动。当前唱到的那一句会自动高亮。",
     pills: ["14° 侧倾封面", "歌词同步高亮"],
   },
   {
@@ -1252,7 +1198,7 @@ function LandscapeSection({ radioProgressRef }: { radioProgressRef: MutableRefOb
         title="手机横过来，变身台式收音机"
         lead={
           <>
-            <strong>把手机横放，界面就会从经典转盘切换成一台浅灰色复古收音机。</strong>
+            <strong>在设置里选好收音机模式，把手机横放。</strong>
             可以直接在屏幕上拖动音频波形跳到任意位置，也可以点击右侧按键切歌、暂停，或拖动边框旋转机身。
           </>
         }
@@ -1314,7 +1260,7 @@ const BENTO_FEATURES: Array<{
   {
     index: "02",
     kicker: "Wheel Gestures",
-    metric: "10° atan2",
+    metric: "10°",
     title: "顺手跟指的转盘手感",
     text: "实时计算手指绕圆心转动的角度，每转过 10° 就滚动一格菜单，同时发出滴答声和轻微震动。",
     span: "is-span-5 is-tall",
@@ -1332,7 +1278,7 @@ const BENTO_FEATURES: Array<{
   {
     index: "04",
     kicker: "Local Transfer",
-    metric: "Wi-Fi :8080",
+    metric: "Wi-Fi · NAS",
     title: "Wi-Fi 与家庭网盘无线传歌",
     text: "不用插数据线，同一 Wi-Fi 下用电脑浏览器就能把歌传到手机，也可以直接连接家里的 NAS 网盘读取音乐。",
     span: "is-span-3",
@@ -1341,8 +1287,8 @@ const BENTO_FEATURES: Array<{
   {
     index: "05",
     kicker: "Offline Arcade",
-    metric: "60 fps",
-    title: "内置三款转盘小游戏",
+    metric: "3 款游戏",
+    title: "用转盘玩小游戏",
     text: "内置打砖块、俄罗斯方块和 Flappy Bird 三款经典小游戏，全部用转盘控制方向，不联网也能随时玩。",
     span: "is-span-6",
     svg: buildIsoArcadeSpec(),
@@ -1350,9 +1296,9 @@ const BENTO_FEATURES: Array<{
   {
     index: "06",
     kicker: "Zero Backend",
-    metric: "HMAC-SHA256",
-    title: "离线激活与应用内更新",
-    text: "支持在应用内直接检查并安装新版本；激活验证在手机本地完成，不需要注册账号，也不依赖服务器。",
+    metric: "应用内更新",
+    title: "在设置里检查新版本",
+    text: "首次安装后输入激活码。以后打开设置就能检查更新，直接下载并安装新版本。",
     span: "is-span-6",
     svg: buildIsoHmacSpec(),
   },
@@ -1367,8 +1313,8 @@ function FeaturesSection() {
         title="好看之外，更好用"
         lead={
           <>
-            <strong>不需要注册账号，也不依赖任何云端服务器。</strong>
-            从无损音乐播放、锁屏控制、无线传歌到内置转盘小游戏，所有功能都在手机本地安静、稳定地运行。
+            <strong>听本地收藏，也能听网易云音乐。</strong>
+            扫码登录网易云音乐，打开每日推荐、私人 FM、歌单或音乐云盘。播放时，歌词随进度滚动。
           </>
         }
       />
@@ -1389,12 +1335,12 @@ function FeaturesSection() {
 /* ----------------------------------------------------------------- proof */
 
 const PROOF_STATS: Array<{ value: string; unit?: string; caption: string }> = [
-  { value: "123", caption: "持续更新版本" },
+  { value: "9", unit: "套", caption: "竖屏皮肤" },
   { value: "350", unit: "dp", caption: "复古液晶屏尺寸" },
   { value: "10°", caption: "转盘每格转动角度" },
   { value: "±56°", caption: "专辑封面倾斜角度" },
   { value: "280", unit: "段", caption: "收音机实时音频波形" },
-  { value: "0", caption: "云端与账号依赖" },
+  { value: "5", unit: "种", caption: "横屏播放模式" },
 ];
 
 function ProofSection() {
@@ -1433,14 +1379,14 @@ const SUMMARY_GROUPS: Array<[string, string[]]> = [
     "竖屏与横屏两种形态",
     [
       "竖屏完整重现左右分屏主菜单、滚动歌词播放、Cover Flow 专辑封面墙与四列照片墙",
-      "横屏自动切换成浅灰色台式收音机，支持拖动 280 段音频波形跳进度、查看左右声道音量条与点击圆盘按键切歌",
+      "横屏可选磁带、黑胶、收音机、透明 CD 机或 Cover Flow，在设置里自由搭配",
     ],
   ],
   [
-    "纯本地音乐体验",
+    "本地与在线音乐",
     [
       "基于 Media3 与 FFmpeg 支持多种无损音乐格式，锁屏后台播放、有线耳机线控与蓝牙耳机均可直接控制",
-      "支持 Wi-Fi 浏览器传歌与连接家庭 NAS 网盘，内置三款转盘小游戏，无需注册登录即可离线使用",
+      "支持 Wi-Fi 传歌、家庭 NAS 和网易云音乐。还可以看 B 站热门和本地视频、读电子书或玩转盘小游戏",
     ],
   ],
 ];
@@ -1488,29 +1434,14 @@ function ThanksSection() {
         <div className="moo-thanks-copy">
           <IpodLockup className="moo-thanks-lockup" />
           <h2 id="ipo-thanks-title" className="ipo-hero-title" data-reveal>
-            谢谢观看
+            获取 PocketPod
           </h2>
           <p className="moo-cover-sub moo-dim" data-reveal style={d(1)}>
-            感谢浏览本项目
+            在小红书查看更新和安装方式
           </p>
         </div>
         <div className="moo-thanks-card" data-reveal style={d(2)}>
-          <span className="moo-thanks-mark" aria-hidden>
-            <IpodWheelMark />
-          </span>
-          <p className="type-section">StillPilot</p>
-          <dl>
-            <div>
-              <dt className="meta moo-dim">邮箱</dt>
-              <dd className="type-copy">
-                <a href={`mailto:${site.email}`}>{site.email}</a>
-              </dd>
-            </div>
-            <div>
-              <dt className="meta moo-dim">角色</dt>
-              <dd className="type-copy">设计 · Android 开发</dd>
-            </div>
-          </dl>
+          <GetPod />
         </div>
       </div>
     </Slide>
@@ -1560,7 +1491,9 @@ export function IpodCase({ work }: { work: IpodProject }) {
       radioProgressRef={radioProgressRef}
       onStageChange={setActiveStage}
     >
-      <Hero />
+      <Journey>
+        <Hero />
+      </Journey>
       <Overview work={work} />
       <ShellSection />
       <PortraitSection
@@ -1568,10 +1501,12 @@ export function IpodCase({ work }: { work: IpodProject }) {
         activeStage={activeStage}
         onSelectStage={handleSelectStage}
       />
+      <Skins />
       <LandscapeSection radioProgressRef={radioProgressRef} />
       <FeaturesSection />
       <ProofSection />
       <SummarySection />
+      <Questions />
       <ThanksSection />
     </IpodRoot>
   );

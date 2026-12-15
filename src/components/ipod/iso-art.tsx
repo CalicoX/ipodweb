@@ -118,7 +118,7 @@ export function setupIsoBentoAnimations(root: HTMLElement): () => void {
 
     if (reduced) {
       finishTrim(allPaths);
-      gsap.set(dots, { opacity: 1 });
+      if (dots.length) gsap.set(dots, { opacity: 1 });
       card.dataset.drawn = "1";
       return;
     }
@@ -126,7 +126,7 @@ export function setupIsoBentoAnimations(root: HTMLElement): () => void {
     card.dataset.drawn = "0";
     card.dataset.hover = "0";
     gsap.set(card, { opacity: 0, y: 18 });
-    gsap.set(dots, { opacity: 0 });
+    if (dots.length) gsap.set(dots, { opacity: 0 });
     prepareTrim(allPaths, 1);
 
     if (floatGroup) {
@@ -224,7 +224,9 @@ export function setupIsoBentoAnimations(root: HTMLElement): () => void {
 
   if (reduced) return () => offs.forEach((off) => off());
 
+  let pending = 0;
   const check = () => {
+    pending = 0;
     if (engSection && parseFloat(getComputedStyle(engSection).opacity || "1") < 0.65) return;
     const vh = window.innerHeight || document.documentElement.clientHeight;
     for (const card of cards) {
@@ -242,25 +244,27 @@ export function setupIsoBentoAnimations(root: HTMLElement): () => void {
     }
   };
 
-  const io = new IntersectionObserver(check, { threshold: [0, 0.2, 0.5] });
+  const schedule = () => {
+    if (!pending) pending = requestAnimationFrame(check);
+  };
+  const io = new IntersectionObserver(schedule, { threshold: [0, 0.2, 0.5] });
   cards.forEach((card) => io.observe(card));
   const st = ScrollTrigger.create({
     trigger: engSection ?? cards[0],
     start: "top bottom",
     end: "bottom top",
-    onUpdate: check,
-    onEnter: check,
-    onEnterBack: check,
+    onUpdate: schedule,
+    onEnter: schedule,
+    onEnterBack: schedule,
+    onLeave: schedule,
+    onLeaveBack: schedule,
   });
-  window.addEventListener("scroll", check, { passive: true });
-  window.addEventListener("app-scroll", check);
-  requestAnimationFrame(check);
+  schedule();
 
   return () => {
     io.disconnect();
     st.kill();
-    window.removeEventListener("scroll", check);
-    window.removeEventListener("app-scroll", check);
+    cancelAnimationFrame(pending);
     timelines.forEach((tl) => tl.kill());
     floatTweens.forEach((ft) => ft.kill());
     offs.forEach((off) => off());
@@ -316,12 +320,12 @@ export function HeroBlueprint({
     // so the completed blueprint never flashes for 1 frame on mount.
     prepareTrim(trimPaths, 1);
     gsap.set(grid, { opacity: 0 });
-    gsap.set(dots, { opacity: 0 });
+    if (dots.length) gsap.set(dots, { opacity: 0 });
     gsap.set(labels, { opacity: 0 });
     gsap.set(wrap, { opacity: 1, scale: 1 });
 
     let revealed = false;
-    const tl = gsap.timeline();
+    const tl = gsap.timeline().timeScale(1.7);
 
     // 1. Subtle charcoal blueprint grid + datum axes fade/trim in
     tl.to(grid, { opacity: 1, duration: 0.65, stagger: { amount: 0.4 }, ease: "power1.out" }, 0);
@@ -336,7 +340,7 @@ export function HeroBlueprint({
 
     // 4. Dimension arrows, crosshairs & CAD labels finish the blueprint
     tl.to(dim, { strokeDashoffset: 0, duration: 0.9, stagger: { amount: 0.45 }, ease: "power2.out" }, 1.95);
-    tl.to(dots, { opacity: 1, duration: 0.5, stagger: 0.08, ease: "sine.out" }, 2.25);
+    if (dots.length) tl.to(dots, { opacity: 1, duration: 0.5, stagger: 0.08, ease: "sine.out" }, 2.25);
     tl.to(labels, { opacity: 1, duration: 0.65, stagger: { amount: 0.35 }, ease: "power2.out" }, 2.25);
 
     // 5. Hold completed CAD blueprint briefly so the detail reads, then trigger the 1:1 scanline sweep
@@ -442,10 +446,14 @@ export function HeroMagneticDots() {
     };
 
     const buildGrid = () => {
-      const rect = hero.getBoundingClientRect();
-      width = Math.max(1, Math.round(rect.width));
-      height = Math.max(1, Math.round(rect.height));
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      // Use layout dimensions, independent of the tunnel's animated scale.
+      const w = Math.max(1, hero.clientWidth);
+      const h = Math.max(1, hero.clientHeight);
+      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      if (w === width && h === height && ratio === dpr) return;
+      width = w;
+      height = h;
+      dpr = ratio;
 
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
@@ -472,6 +480,7 @@ export function HeroMagneticDots() {
         }
       }
       dots = next;
+      cancelAnimationFrame(raf);
       drawStaticOrStep();
     };
 
@@ -519,16 +528,17 @@ export function HeroMagneticDots() {
           d.ox += d.vx;
           d.oy += d.vy;
 
+          const tolerance = field ? 0.001 : 0.04;
           if (
-            Math.abs(d.ox) > 0.04 ||
-            Math.abs(d.oy) > 0.04 ||
-            Math.abs(d.vx) > 0.04 ||
-            Math.abs(d.vy) > 0.04
+            Math.abs(d.ox - tx) > tolerance ||
+            Math.abs(d.oy - ty) > tolerance ||
+            Math.abs(d.vx) > tolerance ||
+            Math.abs(d.vy) > tolerance
           ) {
             moving = true;
           } else {
-            d.ox = 0;
-            d.oy = 0;
+            d.ox = tx;
+            d.oy = ty;
             d.vx = 0;
             d.vy = 0;
           }
@@ -558,7 +568,7 @@ export function HeroMagneticDots() {
         ctx.fill();
       }
 
-      if (moving || isPtrActive) {
+      if (moving) {
         raf = requestAnimationFrame(drawStaticOrStep);
       }
     };
@@ -593,7 +603,7 @@ export function HeroMagneticDots() {
     const io = new IntersectionObserver(
       ([entry]) => {
         visible = Boolean(entry?.isIntersecting);
-        if (visible) drawStaticOrStep();
+        if (visible && !raf) drawStaticOrStep();
       },
       { rootMargin: "100px 0px" },
     );

@@ -434,6 +434,22 @@ export function initPixelRenderer(canvas: HTMLCanvasElement) {
   return { renderer, scene, pmrem, envMap, placeholderTex, keyLight, rimLight };
 }
 
+// A stable pose can keep its last composited canvas. Include the resize,
+// lighting, texture and blend inputs in addition to the camera pose. Compare
+// at WebGL uniform precision, without quantising any values sent to Three.
+function frameChanged() {
+  let previous: number[] = [];
+  return (...values: number[]) => {
+    for (let i = 0; i < values.length; i++) {
+      if (Math.fround(values[i]) !== Math.fround(previous[i])) {
+        previous = values;
+        return true;
+      }
+    }
+    return false;
+  };
+}
+
 function useNearViewport(
   ref: MutableRefObject<HTMLElement | null>,
   rootMargin = "550px 0px",
@@ -451,7 +467,9 @@ function useNearViewport(
       },
       { rootMargin },
     );
-    io.observe(el);
+    // The opening transition hides the hero inside a sticky viewport.
+    // Retain the model for reverse scroll until that viewport itself leaves.
+    io.observe(el.closest(".pod-stage") ?? el);
     return () => io.disconnect();
   }, [ref, rootMargin]);
 
@@ -575,10 +593,13 @@ export function Pixel3DStage({
       setWebglReady(true);
     });
 
+    let resizeVersion = 0;
+    const changed = frameChanged();
     const resize = () => {
       const w = wrap.clientWidth;
       const h = wrap.clientHeight;
       if (w < 4 || h < 4) return;
+      resizeVersion++;
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
@@ -626,6 +647,7 @@ export function Pixel3DStage({
     canvas.addEventListener("pointerdown", onPointerDown);
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     window.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("pointercancel", onPointerUp);
     canvas.addEventListener("pointerleave", onPointerLeave);
 
     const currentPose = { yaw: STAGE_POSES[0].yaw, pitch: STAGE_POSES[0].pitch, roll: STAGE_POSES[0].roll, lift: 0 };
@@ -687,6 +709,7 @@ export function Pixel3DStage({
       currentPose.roll += (tRoll - currentPose.roll) * damp;
       currentPose.lift += (tLift - currentPose.lift) * damp;
 
+      if (!changed(resizeVersion, p, currentPose.pitch, currentPose.yaw, currentPose.roll, currentPose.lift)) return;
       pivot.rotation.set(currentPose.pitch, currentPose.yaw, currentPose.roll);
       pivot.position.y = currentPose.lift;
       camera.position.z = computeSafeCameraZ(camera, phone.root, localCorners, 3.35, 0.9);
@@ -705,6 +728,7 @@ export function Pixel3DStage({
       canvas.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointercancel", onPointerUp);
       canvas.removeEventListener("pointerleave", onPointerLeave);
       textures.forEach((t) => t.dispose());
       placeholderTex.dispose();
@@ -803,7 +827,7 @@ export function Pixel3DRadioStage({
     phone.screenMat.uniforms.uTexAPortrait.value = 1;
 
     void Promise.all([
-      createPixelScreenTextures(renderer, fontFamily),
+      createPixelScreenTextures(renderer, fontFamily, [1]),
       ctrl.loadPhotos(),
     ]).then(([built]) => {
       if (disposed) {
@@ -811,7 +835,7 @@ export function Pixel3DRadioStage({
         return;
       }
       portraitTextures = built;
-      phone.screenMat.uniforms.uTexA.value = built[1] ?? built[0];
+      phone.screenMat.uniforms.uTexA.value = built[0];
       phone.screenMat.uniforms.uTexB.value = ctrl.texture;
       setWebglReady(true);
     });
@@ -825,11 +849,14 @@ export function Pixel3DRadioStage({
     };
 
     let isCompactStage = false;
+    let resizeVersion = 0;
+    const changed = frameChanged();
     const resize = () => {
       const w = wrap.clientWidth;
       const h = wrap.clientHeight;
       if (w < 4 || h < 4) return;
       isCompactStage = w < 640;
+      resizeVersion++;
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
       // Fit the 1.54 wide horizontal phone cleanly at any viewport aspect with 3D tilt headroom
@@ -883,6 +910,7 @@ export function Pixel3DRadioStage({
           syncStatus();
           if (action.type === "seek") {
             pointer.mode = "seek";
+            canvas.setAttribute("data-lenis-prevent-touch", "");
             canvas.setPointerCapture(e.pointerId);
           }
           return;
@@ -922,6 +950,7 @@ export function Pixel3DRadioStage({
 
     const onPointerUp = (e: PointerEvent) => {
       pointer.mode = "none";
+      canvas.removeAttribute("data-lenis-prevent-touch");
       if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
     };
 
@@ -933,6 +962,7 @@ export function Pixel3DRadioStage({
     canvas.addEventListener("pointerdown", onPointerDown);
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     window.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("pointercancel", onPointerUp);
     canvas.addEventListener("pointerleave", onPointerLeave);
 
     const pose = { yaw: -0.14, pitch: 0.05, roll: 0, rotZ: 0, scale: 0.66, y: 0.01 };
@@ -945,8 +975,6 @@ export function Pixel3DRadioStage({
       const dt = Math.min(80, now - lastTime);
       lastTime = now;
       if (!visible) return;
-
-      ctrl.step(dt, now);
 
       const p = reduceMotion ? 1 : clamp(progressRef.current, 0, 1);
       // Phase 1 (0..0.10): Upright portrait hold showing Classic NowPlaying UI
@@ -1010,6 +1038,10 @@ export function Pixel3DRadioStage({
       pose.y += (baseY - pose.y) * damp;
       currentMix += (targetMix - currentMix) * damp;
 
+      // The portrait/radio shader starts blending at 0.05.
+      ctrl.step(dt, now, currentMix > 0.05);
+      if (!changed(resizeVersion, portraitTextures.length, ctrl.texture.version, currentMix,
+        pose.yaw, pose.pitch, pose.roll, pose.rotZ, pose.scale, pose.y)) return;
       phone.root.rotation.z = pose.rotZ;
       phone.screenMat.uniforms.uMix.value = currentMix;
       pivot.position.y = pose.y;
@@ -1032,6 +1064,7 @@ export function Pixel3DRadioStage({
       canvas.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointercancel", onPointerUp);
       canvas.removeEventListener("pointerleave", onPointerLeave);
       ctrl.dispose();
       portraitTextures.forEach((t) => t.dispose());
@@ -1216,10 +1249,13 @@ export function Pixel3DStill({
       let textures: THREE.CanvasTexture[] = [];
       let radio: RadioDeckCanvasController | null = null;
 
+      let resizeVersion = 0;
+      const changed = frameChanged();
       const resize = () => {
         const w = wrap.clientWidth;
         const h = wrap.clientHeight;
         if (w < 4 || h < 4) return;
+        resizeVersion++;
         renderer.setSize(w, h, false);
         camera.aspect = w / h;
         if (landscape) {
@@ -1315,6 +1351,7 @@ export function Pixel3DStill({
         canvas.addEventListener("pointerdown", onPointerDown);
         window.addEventListener("pointermove", onPointerMove, { passive: true });
         window.addEventListener("pointerup", onPointerUp);
+        window.addEventListener("pointercancel", onPointerUp);
         canvas.addEventListener("pointerleave", onPointerLeave);
       }
 
@@ -1369,11 +1406,13 @@ export function Pixel3DStill({
         current.pitch += (targetPitch - current.pitch) * damp;
         current.roll += (poseTarget.roll - current.roll) * damp;
 
+        raf = requestAnimationFrame(tick);
+        if (!changed(resizeVersion, textures.length, radio?.texture.version ?? 0,
+          current.pitch, current.yaw, current.roll)) return;
         pivot.rotation.set(current.pitch, current.yaw, current.roll);
         camera.position.z = computeSafeCameraZ(camera, phone.root, localCorners, baseStillZ, 0.88);
         renderer.render(scene, camera);
         if (!landscape) publishLcdQuad();
-        raf = requestAnimationFrame(tick);
       };
 
       const startLoop = () => {
@@ -1402,6 +1441,7 @@ export function Pixel3DStill({
           canvas.removeEventListener("pointerdown", onPointerDown);
           window.removeEventListener("pointermove", onPointerMove);
           window.removeEventListener("pointerup", onPointerUp);
+          window.removeEventListener("pointercancel", onPointerUp);
           canvas.removeEventListener("pointerleave", onPointerLeave);
         }
         radio?.dispose();
@@ -1569,11 +1609,14 @@ export function Pixel3DHeroStage({
     const LAND_MATCH_Z_WIDE = 3.067;
     let isCompactHero = false;
 
+    let resizeVersion = 0;
+    const changed = frameChanged();
     const resize = () => {
       const w = wrap.clientWidth;
       const h = wrap.clientHeight;
       if (w < 4 || h < 4) return;
       isCompactHero = window.matchMedia("(max-width: 767px)").matches;
+      resizeVersion++;
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
       const landZ = isCompactHero ? PORT_MATCH_Z : LAND_MATCH_Z_WIDE;
@@ -1613,6 +1656,7 @@ export function Pixel3DHeroStage({
         ctrl.applyAction(action);
         if (action.type === "seek") {
           pointer.seeking = true;
+          canvas.setAttribute("data-lenis-prevent-touch", "");
           canvas.setPointerCapture(e.pointerId);
         }
       }
@@ -1648,6 +1692,7 @@ export function Pixel3DHeroStage({
 
     const onPointerUp = (e: PointerEvent) => {
       pointer.seeking = false;
+      canvas.removeAttribute("data-lenis-prevent-touch");
       if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
     };
 
@@ -1659,6 +1704,7 @@ export function Pixel3DHeroStage({
     canvas.addEventListener("pointerdown", onPointerDown);
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     window.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("pointercancel", onPointerUp);
     heroEl.addEventListener("pointerleave", onPointerLeave);
 
     let lastTime = performance.now();
@@ -1667,8 +1713,6 @@ export function Pixel3DHeroStage({
       if (disposed || !visible) return;
       const dt = Math.min(80, now - lastTime);
       lastTime = now;
-      ctrl.step(dt, now);
-
       const elapsedSec = bootStart > 0 ? Math.max(0, (now - bootStart) / 1000) : 0;
       const bootSweep = reduceMotion ? 1 : smoothstep(clamp(elapsedSec / 1.35));
 
@@ -1710,6 +1754,10 @@ export function Pixel3DHeroStage({
       pose.rotZ += (targetRotZ - pose.rotZ) * damp;
       currentMix += (targetMix - currentMix) * damp;
 
+      raf = requestAnimationFrame(tick);
+      ctrl.step(dt, now, currentMix > 0.05);
+      if (!changed(resizeVersion, Number(texturesReady), ctrl.texture.version, bootSweep, currentMix,
+        pose.rotZ, pose.pitch, pose.yaw, pose.roll)) return;
       phone.root.rotation.z = pose.rotZ;
       phone.screenMat.uniforms.uMix.value = currentMix;
       pivot.rotation.set(pose.pitch, pose.yaw, pose.roll);
@@ -1718,7 +1766,6 @@ export function Pixel3DHeroStage({
       const landZ = isCompactHero ? PORT_MATCH_Z : LAND_MATCH_Z_WIDE;
       camera.position.z = lerp(PORT_MATCH_Z, landZ, rotProgress);
       renderer.render(scene, camera);
-      raf = requestAnimationFrame(tick);
     };
 
     const startLoop = () => {
@@ -1747,6 +1794,7 @@ export function Pixel3DHeroStage({
       canvas.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointercancel", onPointerUp);
       heroEl.removeEventListener("pointerleave", onPointerLeave);
       ctrl.dispose();
       portraitTex?.dispose();

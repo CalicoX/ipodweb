@@ -176,14 +176,18 @@ export function MoomooNav({ items }: { items: readonly NavItem[] }) {
       if (next) movingTimer = window.setTimeout(() => nav.removeAttribute("data-moving"), 260);
     };
 
+    let edge = barBottom();
     const update = () => {
       frame = 0;
-      const edge = barBottom();
       const top = slot.getBoundingClientRect().top;
       dock(docked ? top < edge + UNDOCK_SLACK : top < edge, started);
 
       let next = -1;
-      const line = barBottom() + window.innerHeight * 0.3;
+      if (!docked && top > window.innerHeight && active < 0 && lock < 0) {
+        started = true;
+        return;
+      }
+      const line = edge + window.innerHeight * 0.3;
       for (let i = 0; i < items.length; i += 1) {
         const section = document.getElementById(items[i].id);
         if (section && section.getBoundingClientRect().top <= line) next = i;
@@ -211,6 +215,7 @@ export function MoomooNav({ items }: { items: readonly NavItem[] }) {
 
     /** Re-measure after a layout change; the slot holds the list's old height while docked. */
     const onResize = () => {
+      edge = barBottom();
       if (docked) {
         nav.setAttribute("data-snap", "");
         nav.setAttribute("data-docked", "false");
@@ -243,13 +248,11 @@ export function MoomooNav({ items }: { items: readonly NavItem[] }) {
 
     update();
     window.addEventListener("app-scroll", onScroll);
-    window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize);
     void document.fonts?.ready.then(onResize);
 
     return () => {
       window.removeEventListener("app-scroll", onScroll);
-      window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
       if (frame) cancelAnimationFrame(frame);
       window.clearTimeout(idleTimer);

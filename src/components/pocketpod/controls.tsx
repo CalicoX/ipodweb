@@ -1,0 +1,139 @@
+"use client";
+
+import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
+import { lockAppScroll, unlockAppScroll } from "@/lib/app-scroll";
+import { faq, xhs } from "@/lib/pocketpod";
+
+export function NoteLink({ children }: { children: React.ReactNode }) {
+  return (
+    <a className="pod-note corner-round" href={xhs} rel="noopener noreferrer" target="_blank">
+      {children}
+      <svg aria-hidden width="16" height="16" viewBox="0 0 20 20" fill="none">
+        <path
+          d="M4 16 16 4M5 4h11v11"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </a>
+  );
+}
+
+export function Movie({ demo = false }: { demo?: boolean }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState(false);
+  const label = demo ? "看转盘选歌演示" : "观看宣传片";
+  useEffect(() => {
+    if (!open) return;
+    const modal = dialog.current!;
+    modal.showModal();
+    lockAppScroll();
+    return () => {
+      modal.close();
+      unlockAppScroll();
+    };
+  }, [open]);
+  return (
+    <>
+      <button type="button" className="pod-watch" onClick={() => setOpen(true)}>
+        <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden>
+          <circle cx="10" cy="10" r="9" fill="none" stroke="currentColor" strokeWidth="1.5" />
+          <path d="m8 6 6 4-6 4Z" fill="currentColor" />
+        </svg>
+        {label}
+      </button>
+      <dialog
+        ref={dialog}
+        data-lenis-prevent
+        className="pod-movie"
+        aria-label={label}
+        onClose={() => setOpen(false)}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) e.currentTarget.close();
+        }}
+      >
+        <button
+          type="button"
+          aria-label="关闭"
+          className="corner-round"
+          onClick={() => dialog.current?.close()}
+        >
+          ×
+        </button>
+        {open && (
+          <video
+            controls
+            autoPlay
+            playsInline
+            src={demo ? "/pod/wheel.mp4" : "/pod/infinite.mp4"}
+            aria-label={label}
+          />
+        )}
+      </dialog>
+    </>
+  );
+}
+
+export function HeroTools() {
+  return (
+    <div className="pod-tools type-copy">
+      <a href="#ipo-overview">
+        <span className="pod-bars" aria-hidden />
+        功能目录
+      </a>
+      <Movie />
+      <NoteLink>小红书</NoteLink>
+    </div>
+  );
+}
+
+export function Ribbon() {
+  return (
+    <svg aria-hidden className="pod-ribbon" viewBox="0 0 1440 440" preserveAspectRatio="none">
+      {["#ff4c2e", "#ff9c29", "#e9cd59", "#29bf9b", "#1999ca"].map((color, i) => (
+        <path
+          key={color}
+          stroke={color}
+          strokeWidth="7"
+          fill="none"
+          d={`M-20 ${305 + i * 10} C245 ${305 + i * 10},266 ${124 + i * 10},467 ${124 + i * 10} S816 ${286 + i * 10},991 ${286 + i * 10} S1210 ${89 + i * 10},1460 ${89 + i * 10}`}
+        />
+      ))}
+    </svg>
+  );
+}
+
+export function GetPod() {
+  return (
+    <div className="pod-get">
+      <Image
+        unoptimized
+        src="/pod/note.svg"
+        width={152}
+        height={152}
+        alt="扫码查看 PocketPod 小红书更新笔记"
+      />
+      <p className="type-body">扫码或打开笔记，私信开发者了解安卓安装包和激活方式。</p>
+      <NoteLink>打开小红书笔记</NoteLink>
+    </div>
+  );
+}
+
+export function Questions() {
+  return (
+    <section className="pod-faq" aria-labelledby="pod-faq-title">
+      <h2 className="type-section" id="pod-faq-title">
+        常见问题
+      </h2>
+      {faq.map(([q, a]) => (
+        <details key={q}>
+          <summary>{q}</summary>
+          <p className="type-body text-mute">{a}</p>
+        </details>
+      ))}
+    </section>
+  );
+}
