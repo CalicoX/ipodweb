@@ -1,6 +1,6 @@
 import { IpodCase } from "@/components/ipod/case";
 import { IPOD_PROJECT } from "@/data/project";
-import { description, name, siteURL, xhs, modes } from "@/lib/pocketpod";
+import { description, name, siteURL, xhs, modes, faq } from "@/lib/pocketpod";
 
 const features = [
   "本地无损播放",
@@ -10,6 +10,16 @@ const features = [
   "后台播放",
   "相册、视频和游戏",
 ];
+const questions = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faq.map(([question, text]) => ({
+    "@type": "Question",
+    name: question,
+    acceptedAnswer: { "@type": "Answer", text },
+  })),
+};
+
 const structuredData = {
   "@context": "https://schema.org",
   "@type": "MobileApplication",
@@ -30,7 +40,7 @@ export default function HomePage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify([structuredData, questions]).replace(/</g, "\\u003c") }}
       />
       <main>
         <IpodCase work={IPOD_PROJECT} />

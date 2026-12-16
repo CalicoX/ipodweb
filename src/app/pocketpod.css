@@ -736,3 +736,23 @@ html:has(.pod-movie[open]) {
     will-change: transform;
   }
 }
+
+.pod-guide-links {
+  display: grid;
+  margin-top: 3rem;
+}
+.pod-guide-links a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding-block: 1rem;
+  border-top: 1px solid var(--rule);
+}
+.pod-guide-links a::after {
+  content: "→";
+  color: var(--pod-orange);
+}
+.pod-guide-links a:hover {
+  color: var(--pod-orange);
+}

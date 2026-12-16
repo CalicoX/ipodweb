@@ -1,13 +1,16 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { lockAppScroll, unlockAppScroll } from "@/lib/app-scroll";
+import { trackClick } from "@/lib/analytics";
+import { guideLinks } from "@/lib/guides";
 import { faq, xhs } from "@/lib/pocketpod";
 
-export function NoteLink({ children }: { children: React.ReactNode }) {
+export function NoteLink({ children, placement }: { children: React.ReactNode; placement: "hero" | "footer" | "guide" }) {
   return (
-    <a className="pod-note corner-round" href={xhs} rel="noopener noreferrer" target="_blank">
+    <a className="pod-note corner-round" href={xhs} onClick={() => trackClick("xiaohongshu_click", placement)} rel="noopener noreferrer" target="_blank">
       {children}
       <svg aria-hidden width="16" height="16" viewBox="0 0 20 20" fill="none">
         <path
@@ -38,7 +41,7 @@ export function Movie({ demo = false }: { demo?: boolean }) {
   }, [open]);
   return (
     <>
-      <button type="button" className="pod-watch" onClick={() => setOpen(true)}>
+      <button type="button" className="pod-watch" onClick={() => { setOpen(true); trackClick("demo_open", demo ? "wheel" : "trailer"); }}>
         <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden>
           <circle cx="10" cy="10" r="9" fill="none" stroke="currentColor" strokeWidth="1.5" />
           <path d="m8 6 6 4-6 4Z" fill="currentColor" />
@@ -85,7 +88,7 @@ export function HeroTools() {
         功能目录
       </a>
       <Movie />
-      <NoteLink>小红书</NoteLink>
+      <NoteLink placement="hero">小红书</NoteLink>
     </div>
   );
 }
@@ -117,7 +120,7 @@ export function GetPod() {
         alt="扫码查看 PocketPod 小红书更新笔记"
       />
       <p className="type-body">扫码或打开笔记，私信开发者了解安卓安装包和激活方式。</p>
-      <NoteLink>打开小红书笔记</NoteLink>
+      <NoteLink placement="footer">打开小红书笔记</NoteLink>
     </div>
   );
 }
@@ -134,6 +137,12 @@ export function Questions() {
           <p className="type-body text-mute">{a}</p>
         </details>
       ))}
+      <nav className="pod-guide-links" aria-labelledby="pod-guide-title">
+        <h2 className="type-section" id="pod-guide-title">PocketPod 使用指南</h2>
+        {guideLinks.map(({ slug, title }) => (
+          <Link key={slug} href={`/guides/${slug}`}>{title}</Link>
+        ))}
+      </nav>
     </section>
   );
 }

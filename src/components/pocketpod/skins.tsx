@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import { trackClick } from "@/lib/analytics";
 import { skins } from "@/lib/pocketpod";
 import { Movie } from "./controls";
 
@@ -28,7 +29,7 @@ export function Skins() {
       <div className="pod-skin-grid">
         <div className="pod-picks" role="group" aria-label="选择竖屏皮肤">
           {skins.map(([id, label], i) => (
-            <button className="type-copy" key={id} onClick={() => setActive(i)} aria-pressed={active === i}>
+            <button className="type-copy" key={id} onClick={() => { setActive(i); trackClick("skin_select", id); }} aria-pressed={active === i}>
               <span style={{ backgroundColor: colors[i] }} />
               {label}
             </button>
