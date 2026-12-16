@@ -61,6 +61,8 @@ export default async function GuidePage(props: Props) {
           {guideLinks.filter((item) => item.slug !== slug).map((item) => (
             <Link key={item.slug} href={`/guides/${item.slug}`}>{item.title}</Link>
           ))}
+          <Link href="/features">浏览 PocketPod 功能</Link>
+          <Link href="/download">获取安卓版与激活码</Link>
           <Link href="/">返回 PocketPod 官网</Link>
         </nav>
       </article>

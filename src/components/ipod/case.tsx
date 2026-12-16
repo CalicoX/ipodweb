@@ -10,6 +10,7 @@ import {
   type PointerEvent,
   type ReactNode,
 } from "react";
+import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -945,6 +946,8 @@ function Overview({ work }: { work: IpodProject }) {
                 ["音乐来源", "本地 / 网易云音乐"],
                 ["竖屏外观", <a key="skins" href="#pod-skins">九套皮肤 ↗</a>],
                 ["横屏播放", <a key="modes" href="#pod-wind">五种模式 ↗</a>],
+                ["功能演示", <Link key="features" href="/features">查看全部 ↗</Link>],
+                ["获取应用", <Link key="download" href="/download">安卓版下载 ↗</Link>],
               ] as Array<[string, ReactNode]>
             ).map(([label, value]) => (
               <div key={label}>

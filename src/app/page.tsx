@@ -2,6 +2,10 @@ import { IpodCase } from "@/components/ipod/case";
 import { IPOD_PROJECT } from "@/data/project";
 import { description, name, siteURL, xhs, modes, faq } from "@/lib/pocketpod";
 
+export const metadata = {
+  alternates: { canonical: "/", languages: { "zh-CN": "/", en: "/en" } },
+};
+
 const features = [
   "本地无损播放",
   "网易云音乐",

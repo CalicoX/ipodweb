@@ -8,7 +8,7 @@ import { trackClick } from "@/lib/analytics";
 import { guideLinks } from "@/lib/guides";
 import { faq, xhs } from "@/lib/pocketpod";
 
-export function NoteLink({ children, placement }: { children: React.ReactNode; placement: "hero" | "footer" | "guide" }) {
+export function NoteLink({ children, placement }: { children: React.ReactNode; placement: "hero" | "footer" | "guide" | "download" | "changelog" | "english" }) {
   return (
     <a className="pod-note corner-round" href={xhs} onClick={() => trackClick("xiaohongshu_click", placement)} rel="noopener noreferrer" target="_blank">
       {children}
@@ -121,6 +121,12 @@ export function GetPod() {
       />
       <p className="type-body">扫码或打开笔记，私信开发者了解安卓安装包和激活方式。</p>
       <NoteLink placement="footer">打开小红书笔记</NoteLink>
+      <nav className="pod-more" aria-label="更多 PocketPod 页面">
+        <Link href="/download">安卓版下载</Link>
+        <Link href="/features">功能体验</Link>
+        <Link href="/changelog">更新日志</Link>
+        <Link href="/en" hrefLang="en">English</Link>
+      </nav>
     </div>
   );
 }

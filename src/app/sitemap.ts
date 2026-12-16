@@ -1,10 +1,13 @@
 import type { MetadataRoute } from "next";
+import { features } from "@/lib/features";
 import { guideLinks } from "@/lib/guides";
 import { siteURL } from "@/lib/pocketpod";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [
-    { url: siteURL.href },
-    ...guideLinks.map(({ slug }) => ({ url: new URL("/guides/" + slug, siteURL).href })),
+  const paths = [
+    "/", "/download", "/changelog", "/en", "/features",
+    ...features.map(({ slug }) => "/features/" + slug),
+    ...guideLinks.map(({ slug }) => "/guides/" + slug),
   ];
+  return paths.map((path) => ({ url: new URL(path, siteURL).href }));
 }

@@ -292,7 +292,8 @@
   inset: 1.4% 3%;
   width: 94%;
   height: 97.2%;
-  border-radius: 11.5% / 5.4%;
+  /* Match the outer circular arc after the 3% x 1.4% bezel inset. */
+  border-radius: 11.702% / 5.247%;
   object-fit: cover;
   overflow: hidden;
 }
@@ -651,6 +652,7 @@
 .pod-tunnel,
 .pod-tunnel i,
 .pod-phone,
+.pod-phone img,
 .pod-phone::after,
 .pod-display,
 .pod-picks span,
@@ -756,3 +758,12 @@ html:has(.pod-movie[open]) {
 .pod-guide-links a:hover {
   color: var(--pod-orange);
 }
+
+.pod-more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.35rem;
+  font-size: 0.925rem;
+  color: #bbb;
+}
+.pod-more a:hover { color: var(--pod-orange); }
