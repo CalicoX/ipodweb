@@ -720,7 +720,7 @@ function IpodRoot({
 function Hero() {
   const [stageMode, setStageMode] = useState<"portrait" | "landscape">("portrait");
   const [intro, setIntro] = useState<"pending" | "compact" | "wide" | "done">("pending");
-  const [interactive, setInteractive] = useState(false);
+  const [revealing, setRevealing] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
   const deviceStageRef = useRef<HTMLDivElement>(null);
   const handoffTweenRef = useRef<gsap.core.Animation | null>(null);
@@ -742,6 +742,7 @@ function Hero() {
     const deviceStage = deviceStageRef.current;
     if (!stage || !deviceStage) return;
     handoffTweenRef.current?.kill();
+    setRevealing(true);
     gsap.set(deviceStage, { opacity: 1, scale: 1 });
     const tl = gsap.timeline({
       onComplete: () => {
@@ -763,7 +764,6 @@ function Hero() {
     handoffTweenRef.current?.kill();
     setIntro("done");
     if (stageRef.current) gsap.set(stageRef.current, { "--hero-scan": 100, "--hero-scan-alpha": 0 });
-    setInteractive(true);
     setStageMode(nextMode);
   };
 
@@ -796,16 +796,11 @@ function Hero() {
         </div>
         <div className="ipo-hero-device-layer">
           <div ref={deviceStageRef} className="ipo-hero-device-stage">
-            {interactive ? (
-              <Pixel3DHeroStage mode={stageMode} sweepSeq={1} className="ipo-hero-device" />
-            ) : (
-              <button
-                type="button"
-                className="ipo-3d-hero ipo-hero-device"
-                aria-label="开启 3D 手机互动"
-                onClick={() => setInteractive(true)}
-              />
-            )}
+            <Pixel3DHeroStage
+              mode={stageMode}
+              sweepSeq={revealing || intro === "done" ? 1 : 0}
+              className="ipo-hero-device"
+            />
           </div>
           <div className="ipo-hero-scanline" aria-hidden="true" />
         </div>

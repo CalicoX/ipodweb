@@ -682,8 +682,8 @@
   height: 89%;
   aspect-ratio: 0.475;
   border-radius: 14% / 6.5%;
-  background: #181818 url(/pod/home.webp) center / 95% 98% no-repeat;
-  box-shadow: 0 0 0 2px #9d9d9e;
+  background: #181818 url(/pod/home.webp) center / 100% 100% no-repeat;
+  box-shadow: inset 0 0 0 max(2px, 0.9cqh) #101010, 0 0 0 2px #9d9d9e;
   corner-shape: round;
 }
 .ipo-hero[data-view="landscape"] .ipo-hero-device:not(:has(canvas[data-ready]))::before {
@@ -691,7 +691,6 @@
   aspect-ratio: 2.12;
   border-radius: 6.5% / 14%;
   background-image: url(/pod/wave.webp);
-  background-size: 98% 95%;
 }
 @media (max-width: 767px) {
   .ipo-hero[data-view="landscape"] .ipo-hero-device:not(:has(canvas[data-ready]))::before {
@@ -779,7 +778,6 @@ html:has(.pod-movie[open]) {
 .pod-contact a:hover { color: var(--pod-orange); }
 
 /* Keep the real screen visible until WebGL has its textures. */
-button.ipo-hero-device { display: block; cursor: pointer; }
 .ipo-hero-device canvas:not([data-ready]) { opacity: 0; }
 .pod-tools { white-space: nowrap; }
 .pod-explore a:hover { color: var(--pod-orange); }
