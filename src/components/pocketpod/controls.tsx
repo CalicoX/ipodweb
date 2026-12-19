@@ -121,6 +121,9 @@ export function GetPod() {
       />
       <p className="type-body">安卓版 {price}，付款后由开发者手动发码。购买前请先确认机型兼容性。</p>
       <Link className="pod-note corner-round" href="/download" onClick={() => trackClick("download_click", "footer")}>查看购买与安装说明</Link>
+      <p className="type-copy">
+        PocketPod 已入驻爱发电 · <a href="https://ifdian.net/a/pocketpod" target="_blank" rel="noopener noreferrer" style={{ textDecoration: "underline" }}>Still.Pilot 的爱发电主页 ↗</a>
+      </p>
       <nav className="pod-more" aria-label="更多 PocketPod 页面">
         <Link href="/features">功能体验</Link>
         <Link href="/changelog">更新日志</Link>
