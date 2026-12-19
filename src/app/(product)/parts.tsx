@@ -1,20 +1,10 @@
-import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { name, siteURL } from "@/lib/pocketpod";
 import "./product.css";
 
-export function pageMeta(path: string, title: string, description: string): Metadata {
-  const en = path === "/en";
-  const images = ["/pod/share.jpg"];
-  return {
-    title, description,
-    alternates: { canonical: path, ...(en && { languages: { "zh-CN": "/", en: "/en" } }) },
-    openGraph: { title, description, url: path, images, type: "website", siteName: name, locale: en ? "en_US" : "zh_CN" },
-    twitter: { card: "summary_large_image", title, description, images },
-  };
-}
+export { pageMeta } from "@/lib/page-meta";
 
 export function ProductPage({ path, label, children }: { path: string; label: string; children: ReactNode }) {
   const en = path === "/en";

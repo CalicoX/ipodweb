@@ -1,9 +1,9 @@
 import { IpodCase } from "@/components/ipod/case";
 import { IPOD_PROJECT } from "@/data/project";
-import { description, name, siteURL, xhs, modes, faq } from "@/lib/pocketpod";
+import { description, name, siteURL, xhs, modes, faq, appOffer, homeLanguages } from "@/lib/pocketpod";
 
 export const metadata = {
-  alternates: { canonical: "/", languages: { "zh-CN": "/", en: "/en" } },
+  alternates: { canonical: "/", languages: homeLanguages },
 };
 
 const features = [
@@ -14,6 +14,13 @@ const features = [
   "后台播放",
   "相册、视频和游戏",
 ];
+const website = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name,
+  url: siteURL.href,
+};
+
 const questions = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
@@ -28,6 +35,7 @@ const structuredData = {
   "@context": "https://schema.org",
   "@type": "MobileApplication",
   name,
+  offers: appOffer,
   description,
   url: siteURL.href,
   operatingSystem: "Android 8.0+",
@@ -44,7 +52,7 @@ export default function HomePage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([structuredData, questions]).replace(/</g, "\\u003c") }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify([website, structuredData, questions]).replace(/</g, "\\u003c") }}
       />
       <main>
         <IpodCase work={IPOD_PROJECT} />

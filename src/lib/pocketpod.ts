@@ -3,10 +3,20 @@ export const title = "PocketPod 安卓复古音乐播放器｜转盘、磁带、
 export const description =
   "把随身听装回安卓手机。PocketPod 支持转盘选歌、Cover Flow 专辑浏览、黑胶唱机、磁带、收音机和透明 CD 机，提供 9 套皮肤、本地无损播放、网易云音乐和 Wi-Fi 传歌。前往小红书了解安装方式。";
 
-export const price = "¥9.9";
+export const priceCNY = "9.9";
+export const price = `¥${priceCNY}`;
 export const compatibility = "需要 Android 8.0 或更高版本。部分老机型在翻动 3D 专辑或切换播放界面时可能卡顿，购买前请先咨询机型适配情况。";
 export const xhs = "https://xhslink.com/o/4uRxASzgtd6";
 export const siteURL = new URL(process.env.SITE_URL || "https://ipodweb.vercel.app/");
+
+export const appOffer = {
+  "@type": "Offer",
+  price: priceCNY,
+  priceCurrency: "CNY",
+  url: new URL("/download", siteURL).href,
+};
+
+export const homeLanguages = { "zh-CN": "/", en: "/en", "x-default": "/" };
 
 export const modes = [
   {

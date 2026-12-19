@@ -1,6 +1,5 @@
-import { price } from "@/lib/pocketpod";
 import { NoteLink } from "@/components/pocketpod/controls";
-import { modes, siteURL } from "@/lib/pocketpod";
+import { appOffer, modes, price, siteURL } from "@/lib/pocketpod";
 import { pageMeta, ProductPage, Trio } from "../parts";
 
 const description = "Turn your Android phone into a retro music player with a click wheel, nine skins and five landscape modes. Play local files offline or sign in to NetEase Cloud Music.";
@@ -16,6 +15,7 @@ const captions = [
 export default function English() {
   const json = {
     "@context": "https://schema.org", "@type": "MobileApplication", name: "PocketPod", description,
+    offers: appOffer,
     operatingSystem: "Android 8.0+", applicationCategory: "MultimediaApplication",
     url: new URL("/en", siteURL).href, inLanguage: "en",
   };

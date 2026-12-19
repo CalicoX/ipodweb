@@ -34,6 +34,14 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 
 export default async function GuidePage(props: Props) {
   const { title, slug, description, sections, url, clip, caption } = await getGuide(props);
+  const breadcrumbs = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name, item: siteURL.href },
+      { "@type": "ListItem", position: 2, name: title, item: url },
+    ],
+  };
   const json = {
     "@context": "https://schema.org",
     "@type": "Article",
@@ -44,7 +52,7 @@ export default async function GuidePage(props: Props) {
   };
   return (
     <main className="ipo">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(json).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([json, breadcrumbs]).replace(/</g, "\\u003c") }} />
       <article className="pod-guide">
         <Link href="/"><span className="pod-bars" aria-hidden /> PocketPod</Link>
         <h1>{title}</h1>

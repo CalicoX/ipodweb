@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/page-meta";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { site } from "@/lib/site";
@@ -36,8 +37,11 @@ function getDoc(key:string) {
   return docs[key as keyof typeof docs];
 }
 export async function generateMetadata({params}:Props) {
-  const {policy}=await params;
-  return {title:getDoc(policy)[0].join(" · ")+" | PocketPod",alternates:{canonical:"/legal/"+policy}};
+  const { policy } = await params;
+  const [title, ...sections] = getDoc(policy);
+  const topics = sections.map(([heading]) => heading).join("、");
+  return pageMeta("/legal/" + policy, title.join(" · ") + " | PocketPod",
+    `PocketPod ${title[0]}（中英双语），涵盖${topics}。附开发者联系方式。`);
 }
 export default async function Policy({params}:Props) {
   const [title,...sections]=getDoc((await params).policy);
