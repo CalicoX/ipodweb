@@ -588,7 +588,8 @@ export async function createPixelScreenTextures(
   fontFamily: string,
   only?: readonly number[],
 ): Promise<THREE.CanvasTexture[]> {
-  const [p02, p11, p18] = await Promise.all([
+  const menuOnly = only?.length === 1 && only[0] === 0;
+  const [p02, p11, p18] = menuOnly ? [null, null, null] : await Promise.all([
     loadImage("/photos/p02.jpg"),
     loadImage("/photos/p11.jpg"),
     loadImage("/photos/p18.jpg"),
@@ -870,6 +871,19 @@ export async function createPixelScreenTextures(
     texture.minFilter = THREE.LinearMipmapLinearFilter;
     texture.magFilter = THREE.LinearFilter;
     texture.needsUpdate = true;
+    // The menu can render immediately with the built-in dusk color.
+    if (menuOnly && ctx) {
+      let disposed = false;
+      texture.addEventListener("dispose", () => { disposed = true; });
+      void loadImage("/photos/p11.jpg").then((image) => {
+        if (disposed || !image) return;
+        photos.p11 = image;
+        canvas.width = CANVAS_W;
+        ctx.scale(2, 2);
+        paint(ctx);
+        texture.needsUpdate = true;
+      });
+    }
     return texture;
   });
 }

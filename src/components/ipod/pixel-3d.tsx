@@ -1584,10 +1584,8 @@ export function Pixel3DHeroStage({
       }
     };
 
-    void Promise.all([
-      createPixelScreenTextures(renderer, fontFamily, [0]),
-      ctrl.loadPhotos(),
-    ]).then(([built]) => {
+    void ctrl.loadPhotos();
+    void createPixelScreenTextures(renderer, fontFamily, [0]).then((built) => {
       if (disposed) {
         built.forEach((t) => t.dispose());
         return;
@@ -1759,7 +1757,7 @@ export function Pixel3DHeroStage({
 
       raf = requestAnimationFrame(tick);
       ctrl.step(dt, now, currentMix > 0.05);
-      if (!changed(resizeVersion, Number(texturesReady), ctrl.texture.version, bootSweep, currentMix,
+      if (!changed(resizeVersion, portraitTex?.version ?? 0, ctrl.texture.version, bootSweep, currentMix,
         pose.rotZ, pose.pitch, pose.yaw, pose.roll)) return;
       phone.root.rotation.z = pose.rotZ;
       phone.screenMat.uniforms.uMix.value = currentMix;
