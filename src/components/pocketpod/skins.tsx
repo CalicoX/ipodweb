@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { trackClick } from "@/lib/analytics";
 import { skins } from "@/lib/pocketpod";
 import { Movie } from "./controls";
@@ -20,9 +20,21 @@ const colors = [
 
 export function Skins() {
   const [active, setActive] = useState(0);
-  const [file, name, , text] = skins[active];
+  const [, name, , text] = skins[active];
+  const section = useRef<HTMLElement>(null);
+  const [near, setNear] = useState(false);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      setNear(true);
+      observer.disconnect();
+    }, { rootMargin: "1800px 0px" });
+    observer.observe(section.current!);
+    return () => observer.disconnect();
+  }, []);
   return (
-    <section id="pod-skins" className="pod-skins" tabIndex={-1} aria-labelledby="pod-skins-title">
+    <section ref={section} id="pod-skins" className="pod-skins" tabIndex={-1} aria-labelledby="pod-skins-title">
       <h2 className="ipo-apple-title" id="pod-skins-title">
         九套皮肤，随心切换
       </h2>
@@ -35,14 +47,31 @@ export function Skins() {
             </button>
           ))}
         </div>
-        <div className="pod-phone">
-          <Image
-            unoptimized
-            src={`/pod/${file}.webp`}
-            width={810}
-            height={1800}
-            alt={`PocketPod ${name}皮肤`}
-          />
+        <div className="pod-phone" role="img" aria-label={`PocketPod ${name}皮肤`}>
+          {/* Keep the selected preview underneath its own full-resolution image.
+              A late response for a different skin must never replace it. */}
+          {(near || active !== 0) && (
+            <div
+              className="pod-skin-preview"
+              style={{
+                backgroundSize: `${skins.length * 100}% 100%`,
+                backgroundPosition: `${active * 100 / (skins.length - 1)}% center`,
+              }}
+            />
+          )}
+          {skins.map(([id], i) => (near || i === active) && (
+            <Image
+              key={id}
+              unoptimized
+              loading={near ? "eager" : "lazy"}
+              fetchPriority={active === i ? "auto" : "low"}
+              src={`/pod/${id}.webp`}
+              width={810}
+              height={1800}
+              alt=""
+              style={{ visibility: active === i ? "visible" : "hidden" }}
+            />
+          ))}
         </div>
         <div aria-live="polite" className="pod-skin-description">
           <h3 className="type-section">{name}</h3>

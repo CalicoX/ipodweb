@@ -286,6 +286,8 @@
     0 0 0 4px #393939,
     0 0 5rem #ffffff16;
 }
+.pod-skin-preview { background: #121212 url(/pod/skin-previews.webp) no-repeat; }
+.pod-skin-preview,
 .pod-phone img,
 .pod-display {
   position: absolute;
@@ -652,6 +654,7 @@
 .pod-tunnel,
 .pod-tunnel i,
 .pod-phone,
+.pod-skin-preview,
 .pod-phone img,
 .pod-phone::after,
 .pod-display,
