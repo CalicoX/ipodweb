@@ -10,8 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import Link from "next/link";
-import { site } from "@/lib/site";
-import { xhs } from "@/lib/pocketpod";
+import { ListenerStories } from "../pocketpod/listener-stories";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -1237,43 +1236,6 @@ const PROOF_STATS: Array<{ value: string; unit?: string; caption: string }> = [
   { value: "280", unit: "段", caption: "收音机实时音频波形" },
   { value: "5", unit: "种", caption: "横屏播放模式" },
 ];
-
-const listeningScenes = [
-  ["08:15", "地铁上，转盘选歌", "我本来只想找一首歌。拇指转过两格，看见高中时天天听的那张专辑，干脆从第一首开始放。"],
-  ["14:30", "书桌上，透明 CD 机", "我把手机横着架在键盘旁边。写东西卡住的时候，就看着那张碟转两圈。"],
-  ["23:10", "关灯前，磁带慢慢转", "小时候听磁带，最怕听到一半要爬起来翻面。现在躺在床上，倒有点想念那一声咔哒了。"],
-] as const;
-
-function ListenerStories() {
-  const body = encodeURIComponent([
-    "我的手机型号（选填）：",
-    "我最常用的播放模式和使用感受：",
-    "是否同意在 PocketPod 官网匿名引用以上感受（请填写同意或不同意，留空视为不同意）：",
-  ].join("\n\n"));
-  return (
-    <section className="pod-listeners" aria-labelledby="listeners-title">
-      <h2 id="listeners-title">一天里，听歌的三个瞬间</h2>
-      <div className="pod-scenes">
-        {listeningScenes.map(([time, title, story]) => (
-          <article key={time}>
-            <header><time>{time}</time><small>虚构情景</small></header>
-            <h3>{title}</h3>
-            <p>{story}</p>
-          </article>
-        ))}
-      </div>
-      <div>
-        <p>小红书已售 <strong>60+</strong> 份</p>
-        <h3>你把随身听带去了哪里？</h3>
-      </div>
-      <div>
-        <a href={xhs} target="_blank" rel="noopener noreferrer">去小红书看原帖和评论 ↗</a>
-        <a href={`mailto:${site.email}?subject=PocketPod%20使用感受&body=${body}`}>写下我的体验 →</a>
-        <small>经你同意后，才会匿名展示。</small>
-      </div>
-    </section>
-  );
-}
 
 function ProofSection() {
   return (
