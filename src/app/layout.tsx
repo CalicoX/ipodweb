@@ -1,3 +1,4 @@
+import { site } from "@/lib/site";
 import type { Metadata, Viewport } from "next";
 import { SmoothScroll } from "@/components/smooth-scroll";
 import { description, name, siteURL, title } from "@/lib/pocketpod";
@@ -42,6 +43,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="min-h-full" suppressHydrationWarning>
         <SmoothScroll>{children}</SmoothScroll>
+        <footer className="pod-contact">
+          <span>售后与隐私咨询 · <span lang="en">Support &amp; Privacy</span></span>
+          <a href={`mailto:${site.email}`}>{site.email}</a>
+        </footer>
       </body>
     </html>
   );

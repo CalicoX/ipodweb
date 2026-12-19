@@ -767,3 +767,16 @@ html:has(.pod-movie[open]) {
   color: #bbb;
 }
 .pod-more a:hover { color: var(--pod-orange); }
+
+.pod-contact {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .5rem 1.25rem;
+  background: #101012;
+  color: #c4c4c8;
+  padding: 1.5rem 1rem;
+  font-size: .875rem;
+}
+.pod-contact a { color: #fff; text-decoration: underline; text-underline-offset: .25em; }
+.pod-contact a:hover { color: var(--pod-orange); }
