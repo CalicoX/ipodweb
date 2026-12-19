@@ -24,7 +24,7 @@ const stories = [
 export function ListenerStories() {
   return (
     <section className="pod-listeners" aria-labelledby="listeners-title">
-      <h2 className="pod-listener-heading" id="listeners-title">用户好评示例</h2>
+      <h2 className="pod-listener-heading" id="listeners-title">用户好评</h2>
       {[stories.slice(0, 10), stories.slice(10)].map((row, index) => (
         <div className="pod-story-window" key={index}>
           <div className="pod-story-track">
