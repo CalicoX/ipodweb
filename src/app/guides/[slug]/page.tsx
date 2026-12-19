@@ -54,6 +54,7 @@ export default async function GuidePage(props: Props) {
     <main className="ipo">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([json, breadcrumbs]).replace(/</g, "\\u003c") }} />
       <article className="pod-guide">
+        <a className="pod-language float-right" href="/en?lang=en" lang="en" hrefLang="en">English</a>
         <Link href="/"><span className="pod-bars" aria-hidden /> PocketPod</Link>
         <h1>{title}</h1>
         <p>{description}</p>

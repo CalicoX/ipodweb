@@ -1,8 +1,7 @@
 import { pageMeta } from "@/lib/page-meta";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { site } from "@/lib/site";
-import { price } from "@/lib/pocketpod";
+import { price, xhs } from "@/lib/pocketpod";
 import "./legal.css";
 
 const docs = {
@@ -12,7 +11,7 @@ const docs = {
     ["激活与更新", "Activation and updates", "激活服务通过 Cloudflare 接收激活码、应用标识和设备标识，用于绑定设备和校验授权。设备标识由 Android ID、应用包名和签名信息经哈希计算生成。后续验证会发送授权凭据和设备标识。检查更新和下载安装包会向更新服务器发起网络请求。", "Our activation service on Cloudflare receives your activation code, app identifier and a device identifier derived by hashing the Android ID, package name and app signature. We use these to bind and verify your license. Later checks send the license credential and device identifier. Update checks and downloads contact our update server."],
     ["媒体与网络", "Media and network access", "音乐、相册和视频功能按授权读取设备上的媒体。Wi-Fi 传歌和 NAS 功能会在你连接的设备之间传输文件，请只在可信网络中使用。你可以在安卓设置里撤销权限，相关功能可能随之受限。使用网易云音乐、哔哩哔哩等在线服务时，登录、搜索和播放请求会涉及相应服务商，适用其隐私政策。", "Media features access music, photos and videos as permitted on your device. Wi-Fi transfer and NAS features exchange files between connected devices. Use trusted networks. Revoking Android permissions may limit these features. Online features involve third-party providers such as NetEase Cloud Music and Bilibili. Their privacy policies apply to sign-in, search and playback requests."],
     ["故障排查", "Diagnostics", "发生异常时，应用会在本地记录错误，并可能在下次启动时自动发送到更新服务器。报告包括出错时间、异常信息和调用栈、应用版本、设备型号、系统构建信息和内存状态，供定位崩溃和兼容性问题。", "The app records errors locally and may automatically upload a report to the update server on the next launch. Reports include timestamps, error messages, stack traces, app version, device model, OS build and memory status to troubleshoot crashes and compatibility."],
-    ["订单、保存与个人权利", "Orders, retention and your choices", "购买平台按其政策处理支付。我们使用订单号、联系方式和沟通记录发货、处理退款和售后。授权记录用于授权有效期间的设备校验，其他记录仅在完成相应用途和满足法定保存义务所需期间保留。服务商可能在你所在地区以外处理数据。你可以通过下方邮箱申请查阅、更正、删除信息或撤回同意。我们会先核实请求人的身份，并说明对授权和服务的影响。", "The sales platform processes payment under its own policy. We use order references, contact details and correspondence for delivery, refunds and support. License records support verification while the license is active. Other records are retained as needed for their purposes and legal obligations. Providers may process data outside your region. Email us to request access, correction, deletion or withdrawal of consent. We verify requests and explain any impact on your license or service."],
+    ["订单、保存与个人权利", "Orders, retention and your choices", "购买平台按其政策处理支付。我们使用订单号、联系方式和沟通记录发货、处理退款和售后。授权记录用于授权有效期间的设备校验，其他记录仅在完成相应用途和满足法定保存义务所需期间保留。服务商可能在你所在地区以外处理数据。你可以通过下方小红书链接私信开发者申请查阅、更正、删除信息或撤回同意。我们会先核实请求人的身份，并说明对授权和服务的影响。", "The sales platform processes payment under its own policy. We use order references, contact details and correspondence for delivery, refunds and support. License records support verification while the license is active. Other records are retained as needed for their purposes and legal obligations. Providers may process data outside your region. Message us on RedNote to request access, correction, deletion or withdrawal of consent. We verify requests and explain any impact on your license or service."],
   ],
   terms: [
     ["服务条款", "Terms and Conditions"],
@@ -22,7 +21,7 @@ const docs = {
   ],
   refunds: [
     ["退款政策", "Refund Policy"],
-    ["如何申请", "Request a refund", "请优先在原购买平台的订单中申请售后，也可以通过下方邮箱联系 Still.Pilot。请提供购买平台、订单号、购买日期和问题描述。若遇到兼容性问题，可补充机型和 Android 版本。请勿发送密码、完整激活码或银行卡资料。", "Start a support request from your original order or email Still.Pilot below. Include the platform, order number, purchase date and issue. For compatibility issues, include your device model and Android version. Never send passwords, full activation codes or card details."],
+    ["如何申请", "Request a refund", "请优先在原购买平台的订单中申请售后。请提供购买平台、订单号、购买日期和问题描述。若遇到兼容性问题，可补充机型和 Android 版本。请勿发送密码、完整激活码或银行卡资料。", "Start a support request from your original order. Include the platform, order number, purchase date and issue. For compatibility issues, include your device model and Android version. Never send passwords, full activation codes or card details."],
     ["核对与处理", "Review and resolution", "如果重复付款、没有收到激活码、激活失败或商品与描述不符，请说明希望退款还是补发。我们会核对订单、交付和激活记录，向你反馈处理结果。其他退款请求也可通过上述渠道提交。", "For duplicate charges, missing codes, activation failures or a product that differs from its description, tell us whether you prefer a refund or replacement. We review order, delivery and activation records and communicate the outcome. You may submit other refund requests through the same channels."],
     ["期限与到账", "Timing and payment", "退款申请期限和处理方式依适用法律及原购买平台规则执行，请尽早联系。退款获批后通过原购买渠道处理，到账时间取决于平台和支付机构。本政策不影响你的法定消费者权利。", "Request deadlines and procedures follow applicable law and the original platform’s rules. Contact us promptly. Approved refunds are processed through the original sales channel. Timing depends on the platform and payment provider. Your statutory consumer rights remain unaffected."],
   ],
@@ -51,7 +50,8 @@ export default async function Policy({params}:Props) {
       <small>Still.Pilot　/　2026-12-19</small>
       {i?<h2>{label}</h2>:<h1>{label}</h1>}
       {sections.map(row=><section key={row[0]}><h3>{row[i]}</h3><p>{row[i+2]}</p></section>)}
-      <a href={`mailto:${site.email}`}>{site.email}</a>
+      <a href={xhs}>{i ? "Contact Still.Pilot on RedNote" : "在小红书私信 Still.Pilot"}</a>
+      {i === 1 && <a href="#chinese" lang="zh-CN" className="ml-6">中文 ↑</a>}
     </article>)}
   </main>;
 }

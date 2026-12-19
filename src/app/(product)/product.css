@@ -141,3 +141,7 @@
   .pp-buy .pod-note { width: 100%; justify-content: center; }
   .pp-purchase-info { justify-content: center; }
 }
+.pp > header .pod-language { margin-left: auto; }
+@media (max-width: 540px) {
+  .pp > header nav > :not(:first-child), .pp > header nav a::after { display: none; }
+}

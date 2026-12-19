@@ -8,6 +8,7 @@ import { COARSE_QUERY, PHONE_QUERY } from "@/lib/breakpoints";
 export function SmoothScroll({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   useLayoutEffect(() => {
+    document.documentElement.lang = pathname === "/en" ? "en" : "zh-CN";
     window.__appScroll?.settle?.();
   }, [pathname]);
 

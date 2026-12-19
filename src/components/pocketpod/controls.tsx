@@ -99,6 +99,7 @@ export function HeroTools() {
         <span className="pod-bars" aria-hidden />
         <span>功能目录</span>
       </a>
+      <a className="pod-language" href="/en?lang=en" hrefLang="en" lang="en">English</a>
       <Movie />
       <Link className="pod-note corner-round" href="/download" onClick={() => trackClick("download_click", "hero")}>获取安卓版</Link>
     </div>
@@ -139,7 +140,7 @@ export function GetPod() {
       <nav className="pod-more" aria-label="更多 PocketPod 页面">
         <Link href="/features">功能体验</Link>
         <Link href="/changelog">更新日志</Link>
-        <Link href="/en" hrefLang="en">English</Link>
+        <a href="/en?lang=en" hrefLang="en" lang="en">English</a>
       </nav>
     </div>
   );

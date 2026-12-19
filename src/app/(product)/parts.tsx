@@ -27,21 +27,25 @@ export function ProductPage({ path, label, children }: { path: string; label: st
         <nav aria-label={en ? "Breadcrumb" : "面包屑导航"}>
           {crumbs.map(([url, text], i) => i === crumbs.length - 1 ?
             <span key={url} aria-current="page">{text}</span> :
-            <Link key={url} href={url}>{!i && <span className="pod-bars" aria-hidden />}{text}</Link>)}
+            <Link key={url} href={en ? "/en" : url}>{!i && <span className="pod-bars" aria-hidden />}{text}</Link>)}
         </nav>
+        <a className="pod-language" href={en ? "/?lang=zh" : path === "/download" ? "/en?lang=en#get" : "/en?lang=en"}
+          lang={en ? "zh-CN" : "en"} hrefLang={en ? "zh-CN" : "en"}>
+          {en ? "中文" : "English"}
+        </a>
         <Link className="pp-action" href={en ? "#get" : path === "/download" ? "/features" : "/download"}>
           {en ? "Get the app" : path === "/download" ? "功能体验" : "获取安卓版"} ↗
         </Link>
       </header>
       {children}
       <footer className="pod-more">
-        <Link href="/">PocketPod 中文首页</Link>
+        <Link prefetch={false} href="/?lang=zh" hrefLang="zh-CN">PocketPod 中文首页</Link>
         {en ? <a href="#get">Get PocketPod for Android</a> :
           <>
             <Link href="/features">功能体验</Link>
             <Link href="/download">安卓版下载</Link>
             <Link href="/changelog">更新日志</Link>
-            <Link href="/en" hrefLang="en">English</Link>
+            <a href="/en?lang=en" hrefLang="en" lang="en">English</a>
           </>}
       </footer>
     </main>

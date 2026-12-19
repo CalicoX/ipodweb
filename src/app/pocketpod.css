@@ -877,3 +877,26 @@ html:has(.pod-movie[open]) {
   .pod-story-track ul[aria-hidden] { display: none; }
   .pod-story-window { overflow-x: auto; mask-image: none; padding-inline: var(--gutter); }
 }
+
+.ipo a.pod-language {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  font-size: .875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-underline-offset: .3em;
+  text-decoration-color: #888;
+}
+.ipo a.pod-language:hover { color: var(--pod-orange); }
+@media (max-width: 480px) {
+  .pod-tools a:first-child span:last-child { display: none; }
+  .ipo a.pod-language { font-size: 13px; }
+}
+@media (max-width: 360px) {
+  .pod-tools { gap: .45rem; }
+  .pod-tools .pod-watch svg { display: none; }
+  .pod-tools a:first-child { min-width: 24px; }
+  .pod-tools a.pod-note { padding-inline: .5rem; }
+}
