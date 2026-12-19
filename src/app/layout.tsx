@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { site } from "@/lib/site";
 import type { Metadata, Viewport } from "next";
 import { SmoothScroll } from "@/components/smooth-scroll";
@@ -44,6 +45,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-full" suppressHydrationWarning>
         <SmoothScroll>{children}</SmoothScroll>
         <footer className="pod-contact">
+          <Link href="/legal/privacy">隐私政策 · Privacy</Link>
+          <Link href="/legal/terms">服务条款 · Terms</Link>
+          <Link href="/legal/refunds">退款政策 · Refunds</Link>
           <span>售后与隐私咨询 · <span lang="en">Support &amp; Privacy</span></span>
           <a href={`mailto:${site.email}`}>{site.email}</a>
         </footer>

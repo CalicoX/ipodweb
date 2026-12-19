@@ -1,0 +1,8 @@
+.pod-legal {max-width: 48rem; margin:auto; padding:2rem 1.4rem 5rem; color:#eee; background:#101012}
+.pod-legal nav {display:flex;justify-content:space-between}
+.pod-legal a {color:#ff996d;text-decoration:underline;text-underline-offset:.24em}
+.pod-legal article {padding:3rem 0;border-bottom:1px solid #444}
+.pod-legal small {color:#aaa}
+.pod-legal h1,.pod-legal h2 {font-size:clamp(2rem,6vw,3rem);font-weight:650;line-height:1.15;margin-top:.7rem}
+.pod-legal h3 {font-size:1.2rem;font-weight:600;margin:2rem 0 .6rem}
+.pod-legal p {color:#ccc;line-height:1.85;margin-bottom:1.5rem}

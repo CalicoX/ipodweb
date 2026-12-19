@@ -5,7 +5,7 @@ import { siteURL } from "@/lib/pocketpod";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const paths = [
-    "/", "/download", "/changelog", "/en", "/features",
+    "/", "/download", "/changelog", "/legal/privacy", "/legal/terms", "/legal/refunds", "/en", "/features",
     ...features.map(({ slug }) => "/features/" + slug),
     ...guideLinks.map(({ slug }) => "/guides/" + slug),
   ];
