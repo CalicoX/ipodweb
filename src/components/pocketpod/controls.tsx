@@ -83,9 +83,9 @@ export function Movie({ demo = false }: { demo?: boolean }) {
 export function HeroTools() {
   return (
     <div className="pod-tools type-copy">
-      <a href="#ipo-overview">
+      <a href="#ipo-overview" aria-label="功能目录">
         <span className="pod-bars" aria-hidden />
-        功能目录
+        <span>功能目录</span>
       </a>
       <Movie />
       <Link className="pod-note corner-round" href="/download" onClick={() => trackClick("download_click", "hero")}>{price} 获取安卓版</Link>

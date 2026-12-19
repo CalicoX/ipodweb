@@ -672,7 +672,7 @@
   width: min(94vw, 50svh);
   object-fit: contain;
 }
-.ipo-hero-device:empty::before {
+.ipo-hero-device:not(:has(canvas[data-ready]))::before {
   content: "";
   display: block;
   position: absolute;
@@ -686,7 +686,7 @@
   box-shadow: 0 0 0 2px #9d9d9e;
   corner-shape: round;
 }
-.ipo-hero[data-view="landscape"] .ipo-hero-device:empty::before {
+.ipo-hero[data-view="landscape"] .ipo-hero-device:not(:has(canvas[data-ready]))::before {
   height: 53%;
   aspect-ratio: 2.12;
   border-radius: 6.5% / 14%;
@@ -694,7 +694,7 @@
   background-size: 98% 95%;
 }
 @media (max-width: 767px) {
-  .ipo-hero[data-view="landscape"] .ipo-hero-device:empty::before {
+  .ipo-hero[data-view="landscape"] .ipo-hero-device:not(:has(canvas[data-ready]))::before {
     height: 42%;
   }
 }
@@ -780,3 +780,28 @@ html:has(.pod-movie[open]) {
 }
 .pod-contact a { color: #fff; text-decoration: underline; text-underline-offset: .25em; }
 .pod-contact a:hover { color: var(--pod-orange); }
+
+/* Keep the real screen visible until WebGL has its textures. */
+.ipo-hero-stage { --hero-scan: 100; }
+.ipo-hero-device canvas:not([data-ready]) { opacity: 0; }
+.pod-tools { white-space: nowrap; }
+.pod-explore { gap: 1rem; align-items: center; }
+.pod-blueprint {
+  border-right: 1px solid #ffffff40;
+  padding-right: 1rem;
+  cursor: pointer;
+}
+.pod-explore:hover { color: #a8a8ac; }
+.pod-explore a:hover, .pod-blueprint:hover { color: var(--pod-orange); }
+.pod-explore a, .pod-blueprint { display: inline-flex; align-items: center; gap: .35rem; }
+@media (max-width: 420px) {
+  .pod-tools { gap: .65rem; }
+  .pod-tools a:first-child { min-height: 40px; min-width: 36px; }
+  .pod-tools a:first-child span:last-child { display: none; }
+  .pod-tools a.pod-note { padding: .6rem .75rem; }
+  .pod-tools .pod-watch { min-height: 40px; }
+  .ipo-hero-switch-btn { font-size: 13px; padding-inline: .68rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pod-blueprint { display: none; }
+}

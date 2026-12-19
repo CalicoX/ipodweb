@@ -1594,6 +1594,7 @@ export function Pixel3DHeroStage({
       if (portraitTex) phone.screenMat.uniforms.uTexA.value = portraitTex;
       phone.screenMat.uniforms.uTexB.value = ctrl.texture;
       texturesReady = true;
+      canvas.dataset.ready = "true";
       if (sweepSeqRef.current > 0 && bootStart === 0) {
         bootStart = reduceMotion ? performance.now() - 3000 : performance.now();
       }

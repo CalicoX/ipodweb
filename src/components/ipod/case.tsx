@@ -718,50 +718,22 @@ function IpodRoot({
 /* ------------------------------------------------------------------ hero */
 
 function Hero() {
-  const [heroMode, setHeroMode] = useState<"portrait" | "landscape">("portrait");
   const [stageMode, setStageMode] = useState<"portrait" | "landscape">("portrait");
   const [bpRun, setBpRun] = useState<{ sheet: "portrait" | "landscape"; compact: boolean; key: number } | null>(null);
-  const [sweepSeq, setSweepSeq] = useState(0);
+  const [sweepSeq, setSweepSeq] = useState(1);
 
   const heroRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const deviceStageRef = useRef<HTMLDivElement>(null);
-  const drawnPortraitRef = useRef(false);
-  const drawnLandscapeRef = useRef(false);
   const handoffTweenRef = useRef<gsap.core.Animation | null>(null);
 
-  useLayoutEffect(() => {
-    const stage = stageRef.current;
-    const deviceStage = deviceStageRef.current;
-    if (!stage || !deviceStage) return;
+  useLayoutEffect(() => () => { handoffTweenRef.current?.kill(); }, []);
 
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduceMotion) {
-      drawnPortraitRef.current = true;
-      drawnLandscapeRef.current = true;
-      gsap.set(stage, { "--hero-scan": 100, "--hero-scan-alpha": 0 });
-      gsap.set(deviceStage, { opacity: 1, scale: 1 });
-      queueMicrotask(() => {
-        setBpRun(null);
-        setSweepSeq(1);
-      });
-      return;
-    }
-
-    // Initial load: run the detailed Portrait Blueprint once at 1:1 scale while
-    // the 1:1 3D model sits clipped at --hero-scan: 0 behind the top scanline.
-    const isCompact = window.matchMedia("(max-width: 767px)").matches;
-    drawnPortraitRef.current = true;
-    gsap.set(stage, { "--hero-scan": 0, "--hero-scan-alpha": 0 });
-    gsap.set(deviceStage, { opacity: 1, scale: 1 });
-    queueMicrotask(() => {
-      setBpRun({ sheet: "portrait", compact: isCompact, key: 1 });
-    });
-
-    return () => {
-      handoffTweenRef.current?.kill();
-    };
-  }, []);
+  const playBlueprint = () => {
+    if (!stageRef.current || bpRun) return;
+    gsap.set(stageRef.current, { "--hero-scan": 0, "--hero-scan-alpha": 0 });
+    setBpRun({ sheet: stageMode, compact: window.matchMedia("(max-width: 767px)").matches, key: sweepSeq });
+  };
 
   const revealModelFromBlueprint = () => {
     const stage = stageRef.current;
@@ -787,57 +759,10 @@ function Hero() {
   };
 
   const switchHeroMode = (nextMode: "portrait" | "landscape") => {
-    if (nextMode === heroMode) return;
-    const stage = stageRef.current;
-    const deviceStage = deviceStageRef.current;
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const isCompact = window.matchMedia("(max-width: 767px)").matches;
-
-    setHeroMode(nextMode);
     handoffTweenRef.current?.kill();
-
-    if (nextMode === "landscape" && !drawnLandscapeRef.current && !reduceMotion) {
-      // First switch to Landscape: shrink & retract the Portrait model until gone,
-      // then draw the 1:1 Landscape Blueprint once, then sweep-scan the 1:1 Landscape model in.
-      drawnLandscapeRef.current = true;
-      setBpRun(null);
-      const currentScan = stage ? parseFloat(String(gsap.getProperty(stage, "--hero-scan"))) || 0 : 0;
-      if (deviceStage && stage && currentScan > 5) {
-        handoffTweenRef.current = gsap.to(deviceStage, {
-          opacity: 0,
-          scale: 0.6,
-          duration: 0.55,
-          ease: "power2.in",
-          onComplete: () => {
-            gsap.set(stage, { "--hero-scan": 0, "--hero-scan-alpha": 0 });
-            gsap.set(deviceStage, { opacity: 1, scale: 1 });
-            setStageMode("landscape");
-            setBpRun({ sheet: "landscape", compact: isCompact, key: 2 });
-          },
-        });
-      } else {
-        if (stage) gsap.set(stage, { "--hero-scan": 0, "--hero-scan-alpha": 0 });
-        if (deviceStage) gsap.set(deviceStage, { opacity: 1, scale: 1 });
-        setStageMode("landscape");
-        setBpRun({ sheet: "landscape", compact: isCompact, key: 2 });
-      }
-      return;
-    }
-
-    // Subsequent switches (each Blueprint only draws once): smoothly rotate the 3D model at 1:1 scale.
     setBpRun(null);
+    if (stageRef.current) gsap.set(stageRef.current, { "--hero-scan": 100, "--hero-scan-alpha": 0 });
     setStageMode(nextMode);
-    if (stage) {
-      gsap.set(stage, { "--hero-scan": 100, "--hero-scan-alpha": 0 });
-    }
-    if (deviceStage) {
-      handoffTweenRef.current = gsap.to(deviceStage, {
-        opacity: 1,
-        scale: 1,
-        duration: 0.45,
-        ease: "power2.out",
-      });
-    }
   };
 
   const onHeroPointerMove = (e: PointerEvent<HTMLElement>) => {
@@ -864,7 +789,7 @@ function Hero() {
         <h1 id="ipo-title" className="ipo-hero-title">
           Pocket<em>Pod</em>
         </h1>
-        <p className="ipo-hero-sub type-lead">竖着转盘选歌，横过来换碟。</p>
+        <p className="ipo-hero-sub type-lead">转动选歌，横过来换碟。</p>
       </div>
 
       <div ref={stageRef} className="ipo-hero-stage">
@@ -899,7 +824,7 @@ function Hero() {
           <button
             type="button"
             className="ipo-hero-switch-btn corner-round"
-            aria-pressed={heroMode === "portrait"}
+            aria-pressed={stageMode === "portrait"}
             onClick={() => switchHeroMode("portrait")}
           >
             0° 竖屏转盘
@@ -907,13 +832,18 @@ function Hero() {
           <button
             type="button"
             className="ipo-hero-switch-btn corner-round"
-            aria-pressed={heroMode === "landscape"}
+            aria-pressed={stageMode === "landscape"}
             onClick={() => switchHeroMode("landscape")}
           >
             90° 横屏收音机
           </button>
         </div>
-        <a className="pod-explore" href="#pod-wind">滚动穿越播放模式 <span aria-hidden>↓</span></a>
+        <div className="pod-explore">
+          <button type="button" className="pod-blueprint" onClick={playBlueprint} disabled={!!bpRun}>
+            {bpRun ? "蓝图演示中" : "播放设计蓝图"}
+          </button>
+          <a href="#pod-swap">看透明 CD 机 <span aria-hidden>↓</span></a>
+        </div>
       </div>
     </section>
   );
