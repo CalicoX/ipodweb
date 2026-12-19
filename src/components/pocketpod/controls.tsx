@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { lockAppScroll, unlockAppScroll } from "@/lib/app-scroll";
 import { trackClick } from "@/lib/analytics";
 import { guideLinks } from "@/lib/guides";
-import { faq, xhs } from "@/lib/pocketpod";
+import { faq, price, xhs } from "@/lib/pocketpod";
 
 export function NoteLink({ children, placement }: { children: React.ReactNode; placement: "hero" | "footer" | "guide" | "download" | "changelog" | "english" }) {
   return (
@@ -88,7 +88,7 @@ export function HeroTools() {
         功能目录
       </a>
       <Movie />
-      <NoteLink placement="hero">小红书</NoteLink>
+      <Link className="pod-note corner-round" href="/download" onClick={() => trackClick("download_click", "hero")}>{price} 获取安卓版</Link>
     </div>
   );
 }
@@ -119,10 +119,9 @@ export function GetPod() {
         height={152}
         alt="扫码查看 PocketPod 小红书更新笔记"
       />
-      <p className="type-body">扫码或打开笔记，私信开发者了解安卓安装包和激活方式。</p>
-      <NoteLink placement="footer">打开小红书笔记</NoteLink>
+      <p className="type-body">安卓版 {price}，付款后由开发者手动发码。购买前请先确认机型兼容性。</p>
+      <Link className="pod-note corner-round" href="/download" onClick={() => trackClick("download_click", "footer")}>查看购买与安装说明</Link>
       <nav className="pod-more" aria-label="更多 PocketPod 页面">
-        <Link href="/download">安卓版下载</Link>
         <Link href="/features">功能体验</Link>
         <Link href="/changelog">更新日志</Link>
         <Link href="/en" hrefLang="en">English</Link>

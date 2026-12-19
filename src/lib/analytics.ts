@@ -7,7 +7,7 @@ declare global {
   }
 }
 
-export function trackClick(event: "xiaohongshu_click" | "demo_open" | "skin_select", label: string) {
+export function trackClick(event: "xiaohongshu_click" | "download_click" | "demo_open" | "skin_select", label: string) {
   const params = { item_name: label, page_path: window.location.pathname };
   window.gtag?.("event", event, { ...params, send_to: measurementId });
 }

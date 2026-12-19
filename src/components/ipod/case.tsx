@@ -864,7 +864,7 @@ function Hero() {
         <h1 id="ipo-title" className="ipo-hero-title">
           Pocket<em>Pod</em>
         </h1>
-        <p className="ipo-hero-sub type-lead">把经典随身听，装回你的安卓手机。</p>
+        <p className="ipo-hero-sub type-lead">竖着转盘选歌，横过来换碟。</p>
       </div>
 
       <div ref={stageRef} className="ipo-hero-stage">

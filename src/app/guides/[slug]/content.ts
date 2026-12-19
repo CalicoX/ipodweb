@@ -1,5 +1,5 @@
 import type { GuideSlug } from "@/lib/guides";
-import { modes } from "@/lib/pocketpod";
+import { modes, compatibility, price } from "@/lib/pocketpod";
 
 type Guide = {
   description: string;
@@ -12,8 +12,8 @@ export const guides: Record<GuideSlug, Guide> = {
   "android-install": {
     description: "PocketPod 支持 Android 8.0 及以上版本。这里说明如何联系开发者获取安卓安装包和激活码，以及安装后如何播放第一首歌。",
     sections: [
-      ["先确认系统版本", "在手机设置的「关于手机」里查看 Android 版本。PocketPod 目前提供安卓版，安装前先确认系统版本达到 8.0。"],
-      ["从哪里获取安装包？", "打开下方的小红书更新笔记，私信笔记作者，说明想获取 PocketPod 安卓安装包和激活码。可以附上手机型号和 Android 版本，方便确认兼容性。"],
+      ["购买前先确认机型", compatibility],
+      ["从哪里获取安装包？", `安卓版售价 ${price}。打开下方小红书笔记，私信作者确认机型。付款后作者会手动发送安装包和激活码。`],
       ["激活后试播一首歌", "安装完成后打开 PocketPod，按提示输入激活码。手机里已经有音乐的话，允许应用读取本地音频，再用转盘选中一首歌，按中心键确认。还没有本地音乐也可以联网登录网易云音乐。"],
       ["以后如何更新？", "打开 PocketPod 的「设置」，检查是否有新版本。后续更新可以在应用内完成。遇到激活问题时，请通过原笔记私信开发者，不要把激活码发到公开评论区。"],
     ],
@@ -23,7 +23,7 @@ export const guides: Record<GuideSlug, Guide> = {
   "old-phone": {
     description: "用一台闲置的安卓手机和一张喜欢的专辑，做一台专门听歌的随身听。通过 Wi-Fi 传入本地音乐，激活后离线也能播放。",
     sections: [
-      ["先用一张专辑试试", "找一台 Android 8.0 或以上的旧手机，安装并激活 PocketPod。先挑一张你熟悉的专辑，准备好 MP3、AAC 或 FLAC 文件，方便检查曲目顺序和播放效果。"],
+      ["购买前先确认机型", compatibility],
       ["不用数据线也能传歌", "让电脑和手机连上同一个 Wi-Fi，打开 PocketPod 的 Wi-Fi 传歌功能，按界面提示在电脑浏览器里打开传输页面，选择音乐文件。已有本地曲目时，直接授权读取即可。"],
       ["确认音乐真的在手机里", "打开本地音乐，播放一首歌，再断开网络切换到下一首。能继续播放，就可以带着它出门了。家庭 NAS 上的音乐需要能访问网盘，外出前记得把要听的曲目存到手机里。"],
       ["把常用操作留在手边", "在设置里把竖屏设为经典银，横屏选专辑墙。竖着拿时用转盘找歌，放到桌面支架上时横过来翻封面。锁屏后，仍可用耳机按键控制播放。"],

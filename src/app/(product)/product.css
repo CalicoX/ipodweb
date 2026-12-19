@@ -117,3 +117,6 @@
   .pp-qr { flex-wrap: wrap; gap: .65rem; }
   .pp .pod-more { font-size: .86rem; }
 }
+
+.pp-price { display:flex; align-items:center; gap:1rem; border-top:1px solid var(--rule); padding-top:1rem; }
+.pp-price b { color:var(--tone); font-size:2.25rem; letter-spacing:-.04em; }

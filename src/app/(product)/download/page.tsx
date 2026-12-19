@@ -1,3 +1,4 @@
+import { compatibility, price } from "@/lib/pocketpod";
 import Link from "next/link";
 import Image from "next/image";
 import { NoteLink } from "@/components/pocketpod/controls";
@@ -12,9 +13,11 @@ export default function Download() {
       <div className="pp-hero">
         <div>
           <strong>Android 8.0+</strong>
-          <h1>PocketPod<br />安卓版下载</h1>
-          <p>安装包和激活码由开发者通过小红书私信提供。打开更新笔记，点击作者头像进入主页，发消息说明想体验 PocketPod。</p>
-          <NoteLink placement="download">去小红书获取安装包</NoteLink>
+          <h1>PocketPod<br />安卓版</h1>
+          <p>{compatibility}</p>
+          <div className="pp-price"><b>{price}</b> 付款后手动发码</div>
+          <p>打开小红书笔记，点击作者头像，私信你的手机型号和系统版本。确认适配后再购买，开发者会手动发送安装包和激活码。</p>
+          <NoteLink placement="download">去小红书咨询购买 ↗</NoteLink>
         </div>
         <Trio alt="PocketPod 安卓版经典银皮肤" />
       </div>

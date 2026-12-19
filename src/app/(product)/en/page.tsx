@@ -1,3 +1,4 @@
+import { price } from "@/lib/pocketpod";
 import { NoteLink } from "@/components/pocketpod/controls";
 import { modes, siteURL } from "@/lib/pocketpod";
 import { pageMeta, ProductPage, Trio } from "../parts";
@@ -48,7 +49,7 @@ export default function English() {
       </section>
       <section id="get">
         <h2>Get PocketPod for Android</h2>
-        <p>Open the update post on Xiaohongshu (RedNote) and message the developer for the Android installer and activation code. The post is in Chinese.</p>
+        <p>Android 8.0+ · {price} CNY. Older phones may stutter during 3D animations. Message the developer on RedNote with your phone model before buying. The installer and activation code are sent manually after payment. The post is in Chinese.</p>
         <NoteLink placement="english">Open RedNote</NoteLink>
       </section>
     </ProductPage>
