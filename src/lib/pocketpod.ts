@@ -1,13 +1,21 @@
 export const name = "PocketPod";
 export const title = "PocketPod 安卓复古音乐播放器｜转盘、磁带、黑胶与 CD 随身听";
 export const description =
-  "把随身听装回安卓手机。PocketPod 支持转盘选歌、Cover Flow 专辑浏览、黑胶唱机、磁带、收音机和透明 CD 机，提供 9 套皮肤、本地无损播放、网易云音乐和 Wi-Fi 传歌。前往小红书了解安装方式。";
+  "把随身听装回安卓手机。PocketPod 支持转盘选歌、Cover Flow 专辑浏览、黑胶唱机、磁带、收音机和透明 CD 机，提供 9 套皮肤、本地无损播放、网易云音乐和 Wi-Fi 传歌。可通过 Gumroad 自动获取密钥，或在小红书咨询购买。";
 
 export const priceCNY = "9.9";
 export const price = `¥${priceCNY}`;
 export const compatibility = "需要 Android 8.0 或更高版本。部分老机型在翻动 3D 专辑或切换播放界面时可能卡顿，购买前请先咨询机型适配情况。";
 export const xhs = "https://xhslink.com/o/4uRxASzgtd6";
 export const siteURL = new URL(process.env.SITE_URL || "https://ipodweb.vercel.app/");
+
+export const gumroadOffer = {
+  "@type": "Offer",
+  price: "1.99",
+  priceCurrency: "USD",
+  url: "https://2789021072752.gumroad.com/l/PocketPods",
+  availability: "https://schema.org/InStock",
+};
 
 export const appOffer = {
   "@type": "Offer",
@@ -85,7 +93,7 @@ export const faq = [
   ],
   [
     "怎样安装和激活？",
-    `安卓版售价 ${price}。通过小红书联系开发者，付款后由开发者手动发送安装包和激活码。安装后按提示输入激活码即可。`,
+    `Gumroad 售价 US$${gumroadOffer.price}，付款后在订单页下载最新版并复制密钥。小红书购买 ${price}，由开发者手动发码。安装后联网输入对应渠道的激活码。`,
   ],
   [
     "可以不联网听歌吗？",

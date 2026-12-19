@@ -1,6 +1,6 @@
 import { IpodCase } from "@/components/ipod/case";
 import { IPOD_PROJECT } from "@/data/project";
-import { description, name, siteURL, xhs, modes, faq, appOffer, homeLanguages } from "@/lib/pocketpod";
+import { description, name, siteURL, xhs, modes, faq, appOffer, gumroadOffer, homeLanguages } from "@/lib/pocketpod";
 
 export const metadata = {
   alternates: { canonical: "/", languages: homeLanguages },
@@ -35,7 +35,7 @@ const structuredData = {
   "@context": "https://schema.org",
   "@type": "MobileApplication",
   name,
-  offers: appOffer,
+  offers: [appOffer, gumroadOffer],
   description,
   url: siteURL.href,
   operatingSystem: "Android 8.0+",

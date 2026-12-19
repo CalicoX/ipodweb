@@ -1,9 +1,9 @@
-import { NoteLink } from "@/components/pocketpod/controls";
-import { appOffer, modes, price, siteURL } from "@/lib/pocketpod";
+import { Purchase } from "../purchase";
+import { appOffer, gumroadOffer, modes, siteURL } from "@/lib/pocketpod";
 import { pageMeta, ProductPage, Trio } from "../parts";
 
-const description = "Turn your Android phone into a retro music player with a click wheel, nine skins and five landscape modes. Play local files offline or sign in to NetEase Cloud Music.";
-export const metadata = pageMeta("/en", "PocketPod — Retro music player for Android", description);
+const description = "Turn your Android phone into a retro music player with a click wheel, nine skins and five landscape modes. Get the APK and license key on Gumroad.";
+export const metadata = pageMeta("/en", "PocketPod — Retro Click-Wheel Music Player for Android", description);
 const captions = [
   "Watch the tape wind from one reel to the other as the track plays.",
   "Move the tonearm onto the record to play, then lift it to pause.",
@@ -15,7 +15,7 @@ const captions = [
 export default function English() {
   const json = {
     "@context": "https://schema.org", "@type": "MobileApplication", name: "PocketPod", description,
-    offers: appOffer,
+    offers: [gumroadOffer, appOffer],
     operatingSystem: "Android 8.0+", applicationCategory: "MultimediaApplication",
     url: new URL("/en", siteURL).href, inLanguage: "en",
   };
@@ -49,8 +49,8 @@ export default function English() {
       </section>
       <section id="get">
         <h2>Get PocketPod for Android</h2>
-        <p>Android 8.0+ · {price} CNY. Older phones may stutter during 3D animations. Message the developer on RedNote with your phone model before buying. The installer and activation code are sent manually after payment. The post is in Chinese.</p>
-        <NoteLink placement="english">Open RedNote</NoteLink>
+        <p>Requires Android 8.0 or later. Older phones may stutter during 3D animations.</p>
+        <Purchase en />
       </section>
     </ProductPage>
   );

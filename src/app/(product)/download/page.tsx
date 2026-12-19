@@ -1,10 +1,10 @@
-import { compatibility, price } from "@/lib/pocketpod";
+import { compatibility } from "@/lib/pocketpod";
 import Link from "next/link";
 import Image from "next/image";
-import { NoteLink } from "@/components/pocketpod/controls";
+import { Purchase } from "../purchase";
 import { pageMeta, ProductPage, Trio } from "../parts";
 
-const description = "PocketPod 安卓版适用于 Android 8.0 及以上设备。打开开发者的小红书笔记，私信获取安装包和激活码。";
+const description = "PocketPod 安卓版适用于 Android 8.0 及以上设备。在 Gumroad 购买后立即获取最新版 APK 和激活密钥，或通过小红书咨询购买。";
 export const metadata = pageMeta("/download", "PocketPod 安卓版下载与激活｜获取安装包", description);
 
 export default function Download() {
@@ -15,9 +15,7 @@ export default function Download() {
           <strong>Android 8.0+</strong>
           <h1>PocketPod<br />安卓版</h1>
           <p>{compatibility}</p>
-          <div className="pp-price"><b>{price}</b> 单设备授权 · 人工发码</div>
-          <p>打开小红书笔记，点击作者头像，私信机型和系统版本。确认适配后再付款，开发者会手动发送安装包和激活码。</p>
-          <NoteLink placement="download">去小红书咨询购买</NoteLink>
+          <Purchase />
           <div className="pp-purchase-info">
             <Link href="/legal/refunds">退款政策</Link>
             <Link href="/guides/android-install">安装指南</Link>

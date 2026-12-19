@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { lockAppScroll, unlockAppScroll } from "@/lib/app-scroll";
 import { trackClick } from "@/lib/analytics";
 import { guideLinks } from "@/lib/guides";
-import { faq, price, xhs } from "@/lib/pocketpod";
+import { faq, gumroadOffer, price, xhs } from "@/lib/pocketpod";
 
 export function NoteLink({ children, placement }: { children: React.ReactNode; placement: "hero" | "footer" | "guide" | "download" | "changelog" | "english" }) {
   return (
@@ -21,6 +21,18 @@ export function NoteLink({ children, placement }: { children: React.ReactNode; p
           strokeLinejoin="round"
         />
       </svg>
+    </a>
+  );
+}
+
+export function PurchaseLink({ href, primary, en, children }: {
+  href: string; primary?: boolean; en: boolean; children: React.ReactNode;
+}) {
+  return (
+    <a href={href} className={primary ? "pod-note corner-round" : "pp-link"}
+      target="_blank" rel="noopener noreferrer"
+      onClick={() => trackClick(href === xhs ? "xiaohongshu_click" : "gumroad_click", en ? "english" : "download")}>
+      {children}
     </a>
   );
 }
@@ -88,7 +100,7 @@ export function HeroTools() {
         <span>功能目录</span>
       </a>
       <Movie />
-      <Link className="pod-note corner-round" href="/download" onClick={() => trackClick("download_click", "hero")}>{price} 获取安卓版</Link>
+      <Link className="pod-note corner-round" href="/download" onClick={() => trackClick("download_click", "hero")}>获取安卓版</Link>
     </div>
   );
 }
@@ -119,10 +131,10 @@ export function GetPod() {
         height={152}
         alt="扫码查看 PocketPod 小红书更新笔记"
       />
-      <p className="type-body">安卓版 {price}，付款后由开发者手动发码。购买前请先确认机型兼容性。</p>
+      <p className="type-body">小红书 {price} 人工发码，Gumroad US${gumroadOffer.price} 自动发码。购买前请先确认机型兼容性。</p>
       <Link className="pod-note corner-round" href="/download" onClick={() => trackClick("download_click", "footer")}>查看购买与安装说明</Link>
       <p className="type-copy">
-        PocketPod 已入驻爱发电 · <a href="https://ifdian.net/a/pocketpod" target="_blank" rel="noopener noreferrer" style={{ textDecoration: "underline" }}>Still.Pilot 的爱发电主页 ↗</a>
+        <a href={gumroadOffer.url} target="_blank" rel="noopener noreferrer" onClick={() => trackClick("gumroad_click", "footer")}>Gumroad ↗</a> · <a href="https://ifdian.net/a/pocketpod" target="_blank" rel="noopener noreferrer" style={{ textDecoration: "underline" }}>Still.Pilot 的爱发电主页 ↗</a>
       </p>
       <nav className="pod-more" aria-label="更多 PocketPod 页面">
         <Link href="/features">功能体验</Link>
