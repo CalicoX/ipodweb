@@ -10,6 +10,8 @@ import {
   type ReactNode,
 } from "react";
 import Link from "next/link";
+import { site } from "@/lib/site";
+import { xhs } from "@/lib/pocketpod";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -1268,6 +1270,32 @@ const PROOF_STATS: Array<{ value: string; unit?: string; caption: string }> = [
   { value: "5", unit: "种", caption: "横屏播放模式" },
 ];
 
+// Only include buyer quotes approved for anonymous publication.
+const listenerStories: readonly string[] = [];
+
+function ListenerStories() {
+  const body = encodeURIComponent([
+    "我的手机型号（选填）：",
+    "我最常用的播放模式和使用感受：",
+    "是否同意在 PocketPod 官网匿名引用以上感受（请填写同意或不同意，留空视为不同意）：",
+  ].join("\n\n"));
+  return (
+    <section className="pod-listeners" aria-labelledby="listeners-title">
+      <div>
+        <p>小红书已售 <strong>60+</strong> 份</p>
+        <h2 id="listeners-title">{listenerStories.length ? "听听买家怎么说" : "你把随身听带去了哪里？"}</h2>
+        {listenerStories.map((quote) => <blockquote key={quote}>“{quote}”</blockquote>)}
+        <p>通勤时用转盘选歌，还是把手机横放在书桌上，看唱片转一整面？欢迎写下你的使用感受。</p>
+      </div>
+      <div>
+        <a href={xhs} target="_blank" rel="noopener noreferrer">去小红书看原帖和评论 ↗</a>
+        <a href={`mailto:${site.email}?subject=PocketPod%20使用感受&body=${body}`}>写下我的体验 →</a>
+        <small>经你同意后，才会匿名展示。</small>
+      </div>
+    </section>
+  );
+}
+
 function ProofSection() {
   return (
     <section id="ipo-proof" className="ipo-proof" aria-labelledby="ipo-proof-title">
@@ -1430,6 +1458,7 @@ export function IpodCase({ work }: { work: IpodProject }) {
       <LandscapeSection radioProgressRef={radioProgressRef} />
       <FeaturesSection />
       <ProofSection />
+      <ListenerStories />
       <SummarySection />
       <Questions />
       <ThanksSection />
