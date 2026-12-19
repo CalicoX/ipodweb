@@ -281,21 +281,17 @@ export function HeroBlueprint({
   sheet,
   compact = false,
   onRevealModel,
-  onDone,
 }: {
   sheet: "portrait" | "landscape";
   compact?: boolean;
   onRevealModel: () => void;
-  onDone: () => void;
 }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const revealCbRef = useRef(onRevealModel);
-  const doneCbRef = useRef(onDone);
 
   useEffect(() => {
     revealCbRef.current = onRevealModel;
-    doneCbRef.current = onDone;
-  }, [onRevealModel, onDone]);
+  }, [onRevealModel]);
 
   const blueprint = useMemo(
     () => (sheet === "landscape" ? buildHeroLandscapeBlueprint(compact) : buildHeroPortraitBlueprint(compact)),

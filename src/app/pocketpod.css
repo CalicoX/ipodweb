@@ -782,15 +782,8 @@ html:has(.pod-movie[open]) {
 button.ipo-hero-device { display: block; cursor: pointer; }
 .ipo-hero-device canvas:not([data-ready]) { opacity: 0; }
 .pod-tools { white-space: nowrap; }
-.pod-explore { gap: 1rem; align-items: center; }
-.pod-blueprint {
-  border-right: 1px solid #ffffff40;
-  padding-right: 1rem;
-  cursor: pointer;
-}
-.pod-explore:hover { color: #a8a8ac; }
-.pod-explore a:hover, .pod-blueprint:hover { color: var(--pod-orange); }
-.pod-explore a, .pod-blueprint { display: inline-flex; align-items: center; gap: .35rem; }
+.pod-explore a:hover { color: var(--pod-orange); }
+.pod-explore a { display: inline-flex; align-items: center; gap: .35rem; }
 @media (max-width: 420px) {
   .pod-tools { gap: .65rem; }
   .pod-tools a:first-child { min-height: 40px; min-width: 36px; }
@@ -799,8 +792,15 @@ button.ipo-hero-device { display: block; cursor: pointer; }
   .pod-tools .pod-watch { min-height: 40px; }
   .ipo-hero-switch-btn { font-size: 13px; padding-inline: .68rem; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .pod-blueprint { display: none; }
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .ipo-hero-stage[data-blueprint] { --hero-scan: 0; }
+  /* Still show the phone if the client bundle fails to load. */
+  .ipo-hero-stage[data-blueprint="pending"] .ipo-hero-device-stage {
+    animation: pod-intro-fallback 0s 5s forwards;
+  }
+}
+@keyframes pod-intro-fallback {
+  to { clip-path: none; }
 }
 
 .pod-listeners {

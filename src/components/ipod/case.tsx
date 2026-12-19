@@ -719,33 +719,33 @@ function IpodRoot({
 
 function Hero() {
   const [stageMode, setStageMode] = useState<"portrait" | "landscape">("portrait");
-  const [bpRun, setBpRun] = useState<{ sheet: "portrait" | "landscape"; compact: boolean; key: number } | null>(null);
-  const [sweepSeq, setSweepSeq] = useState(1);
-
+  const [intro, setIntro] = useState<"pending" | "compact" | "wide" | "done">("pending");
   const [interactive, setInteractive] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
   const deviceStageRef = useRef<HTMLDivElement>(null);
   const handoffTweenRef = useRef<gsap.core.Animation | null>(null);
 
-  useLayoutEffect(() => () => { handoffTweenRef.current?.kill(); }, []);
-
-  const playBlueprint = () => {
-    if (!stageRef.current || bpRun) return;
-    setInteractive(true);
-    gsap.set(stageRef.current, { "--hero-scan": 0, "--hero-scan-alpha": 0 });
-    setBpRun({ sheet: stageMode, compact: window.matchMedia("(max-width: 767px)").matches, key: sweepSeq });
-  };
+  useLayoutEffect(() => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const compact = window.matchMedia("(max-width: 767px)").matches;
+    const frame = requestAnimationFrame(() => {
+      setIntro((current) => current !== "pending" || reduced ? "done" : compact ? "compact" : "wide");
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      handoffTweenRef.current?.kill();
+    };
+  }, []);
 
   const revealModelFromBlueprint = () => {
     const stage = stageRef.current;
     const deviceStage = deviceStageRef.current;
-    setSweepSeq((s) => s + 1);
     if (!stage || !deviceStage) return;
     handoffTweenRef.current?.kill();
     gsap.set(deviceStage, { opacity: 1, scale: 1 });
     const tl = gsap.timeline({
       onComplete: () => {
-        setBpRun(null);
+        setIntro("done");
       },
     });
     tl.fromTo(
@@ -761,7 +761,7 @@ function Hero() {
 
   const switchHeroMode = (nextMode: "portrait" | "landscape") => {
     handoffTweenRef.current?.kill();
-    setBpRun(null);
+    setIntro("done");
     if (stageRef.current) gsap.set(stageRef.current, { "--hero-scan": 100, "--hero-scan-alpha": 0 });
     setInteractive(true);
     setStageMode(nextMode);
@@ -781,25 +781,23 @@ function Hero() {
         <p className="ipo-hero-sub type-lead">转动选歌，横过来换碟。</p>
       </div>
 
-      <div ref={stageRef} className="ipo-hero-stage" data-blueprint={!!bpRun || undefined}>
+      <div ref={stageRef} className="ipo-hero-stage" data-blueprint={intro === "done" ? undefined : intro}>
         <div className="ipo-hero-glow" aria-hidden />
         <Ribbon />
         <span className="pod-focus" aria-hidden/>
         <div className="ipo-hero-bp-stage" aria-hidden="true">
-          {bpRun ? (
+          {intro === "compact" || intro === "wide" ? (
             <HeroBlueprint
-              key={bpRun.key}
-              sheet={bpRun.sheet}
-              compact={bpRun.compact}
+              sheet="portrait"
+              compact={intro === "compact"}
               onRevealModel={revealModelFromBlueprint}
-              onDone={() => setBpRun((cur) => (cur?.key === bpRun.key ? null : cur))}
             />
           ) : null}
         </div>
         <div className="ipo-hero-device-layer">
           <div ref={deviceStageRef} className="ipo-hero-device-stage">
             {interactive ? (
-              <Pixel3DHeroStage mode={stageMode} sweepSeq={sweepSeq} className="ipo-hero-device" />
+              <Pixel3DHeroStage mode={stageMode} sweepSeq={1} className="ipo-hero-device" />
             ) : (
               <button
                 type="button"
@@ -833,9 +831,6 @@ function Hero() {
           </button>
         </div>
         <div className="pod-explore">
-          <button type="button" className="pod-blueprint" onClick={playBlueprint} disabled={!!bpRun}>
-            {bpRun ? "蓝图演示中" : "播放设计蓝图"}
-          </button>
           <a href="#pod-swap">看透明 CD 机 <span aria-hidden>↓</span></a>
         </div>
       </div>
