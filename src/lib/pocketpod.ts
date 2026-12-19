@@ -31,6 +31,7 @@ export const modes = [
     name: "磁带机",
     en: "Cassette",
     file: "wind",
+    description: "Watch the tape wind from reel to reel. Change tracks and the cassette label changes too.",
     text: "按下播放，看磁带从一个卷轴慢慢绕到另一个。切换歌曲，连磁带封面也跟着换。",
     x: 65.6,
     y: 41.7,
@@ -40,6 +41,7 @@ export const modes = [
     name: "黑胶唱机",
     en: "Vinyl",
     file: "needle",
+    description: "Lower the needle to play. Lift the tonearm and return it to its rest to pause.",
     text: "把唱臂轻轻移到唱片上，落针开唱。想停一会儿，就把唱臂拨回原位。",
     x: 33.6,
     y: 50,
@@ -49,6 +51,7 @@ export const modes = [
     name: "收音机",
     en: "Radio",
     file: "wave",
+    description: "Drag the red playhead across the waveform to hear that last line again.",
     text: "整首歌铺成一条波形。拖动红色指针，跳回刚才没听够的那几秒。",
     x: 84.4,
     y: 64,
@@ -58,6 +61,7 @@ export const modes = [
     name: "透明 CD 机",
     en: "Discman",
     file: "swap",
+    description: "Pick an album, lift the clear lid, swap discs and close it to play.",
     text: "翻一翻立体唱片盒，挑好专辑。打开透明上盖，换碟，合盖播放。",
     x: 26.5,
     y: 41.3,
@@ -67,6 +71,7 @@ export const modes = [
     name: "专辑墙",
     en: "Cover Flow",
     file: "flow",
+    description: "Turn your phone sideways and flip through the covers. Open an album to pick a track.",
     text: "横过手机，滑动浏览专辑封面。选中一张，打开曲目列表，从第一首听起。",
     x: 50,
     y: 40,
@@ -75,15 +80,15 @@ export const modes = [
 ];
 
 export const skins = [
-  ["home", "经典银", "Classic", "银色机身、黑色转盘，蓝色选中条在分屏菜单里一格一格跳动。"],
-  ["CLASSIC_DARK", "石墨黑", "Classic Dark", "深灰金属面板搭配红色转盘，保留经典分屏菜单。"],
-  ["ALL_BLACK", "曜石黑", "All Black", "屏幕边框融进纯黑机身，只留下醒目的红色转盘。"],
-  ["MODERN", "磨砂玻璃", "Modern", "专辑封面铺满屏幕，菜单浮在半透明的玻璃上。"],
-  ["NIGHT", "夜色", "Night", "暗色全宽列表，底部迷你播放条随时显示当前歌曲。"],
-  ["AURORA", "极光蓝", "Aurora", "浅蓝机身配上柔和的高亮条，像一台轻巧的彩色随身听。"],
-  ["PIXEL", "像素", "Pixel", "荧光绿的像素字和图标，重现老式显示器的微光。"],
-  ["TAPE", "磁带", "Tape", "卷轴随着播放转动，倾斜手机，磁带外壳的反光也随之移动。"],
-  ["GBA_SP", "翻盖掌机", "GBA SP", "半透明机壳，十字方向键和 A、B 键，用熟悉的手感选歌。"],
+  ["home", "经典银", "Classic", "银色机身、黑色转盘，蓝色选中条在分屏菜单里一格一格跳动。", "A silver body, a black wheel and a blue highlight that follows every turn."],
+  ["CLASSIC_DARK", "石墨黑", "Classic Dark", "深灰金属面板搭配红色转盘，保留经典分屏菜单。", "A graphite faceplate and a red wheel frame the classic split menu."],
+  ["ALL_BLACK", "曜石黑", "All Black", "屏幕边框融进纯黑机身，只留下醒目的红色转盘。", "The bezel disappears into black, leaving the red wheel in focus."],
+  ["MODERN", "磨砂玻璃", "Modern", "专辑封面铺满屏幕，菜单浮在半透明的玻璃上。", "Album art fills the screen behind a frosted glass menu."],
+  ["NIGHT", "夜色", "Night", "暗色全宽列表，底部迷你播放条随时显示当前歌曲。", "A full-width dark list with a mini player at the bottom."],
+  ["AURORA", "极光蓝", "Aurora", "浅蓝机身配上柔和的高亮条，像一台轻巧的彩色随身听。", "A pale blue body and soft highlights recall the pocket players of the early 2000s."],
+  ["PIXEL", "像素", "Pixel", "荧光绿的像素字和图标，重现老式显示器的微光。", "Glowing green type and pixel icons echo a vintage monitor."],
+  ["TAPE", "磁带", "Tape", "卷轴随着播放转动，倾斜手机，磁带外壳的反光也随之移动。", "The reels turn as you listen. Tilt your phone to catch the light on the case."],
+  ["GBA_SP", "翻盖掌机", "GBA SP", "半透明机壳，十字方向键和 A、B 键，用熟悉的手感选歌。", "A translucent shell, a D-pad and A and B buttons for browsing your music."],
 ];
 
 export const faq = [
@@ -103,4 +108,11 @@ export const faq = [
     "怎么更换皮肤和横屏模式？",
     "在 App 的「设置」中选择竖屏皮肤和横屏模式。可以单独搭配，比如竖屏用经典银，横屏用透明 CD 机。",
   ],
+];
+
+export const englishFaq = [
+  ["Which devices can run PocketPod?", "Android 8.0 or later is required. Older phones may stutter during 3D animations. Check compatibility before buying."],
+  ["How do I install and activate it?", `On Gumroad (US$${gumroadOffer.price}), download the latest APK and copy your key from the order page. On RedNote (${price}), the developer sends the key manually. Install the APK, connect to the internet and enter your key.`],
+  ["Can I listen offline?", "Yes. After activation, allow access to local music or transfer tracks over Wi-Fi. Online services such as NetEase Cloud Music and Bilibili still need an internet connection."],
+  ["How do I switch skins and players?", "Choose a portrait skin and a landscape player separately in Settings. Try Classic in portrait and the clear CD player in landscape."],
 ];

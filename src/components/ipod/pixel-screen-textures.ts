@@ -587,6 +587,7 @@ export async function createPixelScreenTextures(
   renderer: THREE.WebGLRenderer,
   fontFamily: string,
   only?: readonly number[],
+  en = false,
 ): Promise<THREE.CanvasTexture[]> {
   const menuOnly = only?.length === 1 && only[0] === 0;
   const [p02, p11, p18] = menuOnly ? [null, null, null] : await Promise.all([
@@ -806,10 +807,10 @@ export async function createPixelScreenTextures(
           ctx.textBaseline = "middle";
           ctx.fillStyle = "#ffffff";
           ctx.font = `700 13px ${fontFamily}`;
-          ctx.fillText(center.title, sx + sw / 2, sy + sh - 30);
+          ctx.fillText(en ? center.titleEn ?? center.title : center.title, sx + sw / 2, sy + sh - 30);
           ctx.fillStyle = "rgba(255,255,255,0.72)";
           ctx.font = `400 10px ${fontFamily}`;
-          ctx.fillText(center.artist, sx + sw / 2, sy + sh - 14);
+          ctx.fillText(en ? center.artistEn : center.artist, sx + sw / 2, sy + sh - 14);
           ctx.textAlign = "left";
         },
       );

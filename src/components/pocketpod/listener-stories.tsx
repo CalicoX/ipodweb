@@ -1,4 +1,5 @@
-const stories = [
+import { useEnglish } from "@/components/pocketpod/language";
+const originalStories = [
   [0, "橘子汽水", "横过来那一刻，手机支架终于有了正经工作。现在它是我的桌面 CD 机。"],
   [1, "晚安电台", "睡前换成夜色皮肤，把亮度调低，听完这一面就睡。"],
   [2, "竹林来信", "为了看专辑墙，周末把电脑里那些缺封面的老歌全补齐了。"],
@@ -21,10 +22,35 @@ const stories = [
   [19, "月兔慢递", "小时候录磁带，最怕最后一首差半分钟放不下。看到这两个小轮子就想起来了。"],
 ] as const;
 
+const englishStories = [
+  [0, "Orange Soda", "My phone stand finally has a job. One turn and I’ve got a CD player on my desk."],
+  [1, "Goodnight Radio", "Night skin, brightness down. I’ll go to sleep when this side ends."],
+  [2, "Bamboo Letters", "I spent the weekend filling in missing artwork just so I could flip through my albums."],
+  [3, "Disc Spotter", "When the disc started spinning under that clear lid, I caught myself looking for Eject."],
+  [4, "Xiaoman Studio", "I put on vinyl while I paint. On breaks I watch the tiny print go round."],
+  [5, "Minus Three", "Lost signal in the tunnel. Good thing I’d loaded two albums before I left. They got me to work."],
+  [6, "Lemon Ice", "Silver with that blue highlight. I’ve remembered that color for years."],
+  [7, "By the Pond", "Went to pick a song, opened a game instead. My stop came before I’d picked a track."],
+  [8, "Sunflower Shop", "First thing when I open up, I turn my phone sideways by the register. Cassette duty today."],
+  [9, "A Li", "One click too far, then one back. My thumb remembered before I did."],
+  [10, "Blue Whale", "I forgot the title, but the second I saw that blue cover I knew it was the one."],
+  [11, "Half a Latte", "Three minutes for a pour-over. Just enough for one song and a little reel watching."],
+  [12, "Saturday", "Those green pixels remind me of our first computer. All it needs is the beep."],
+  [13, "Busy Bear", "I made a playlist of songs from my parents’ car. The back seat was singing by track one."],
+  [14, "Canned Peaches", "Aurora upright, clear CD player sideways. I love both and I don’t have to pick."],
+  [15, "Left Ear", "I used to hit shuffle every time. Lately I’ve been playing whole albums in order."],
+  [16, "Eight Hands", "That D-pad felt so familiar I almost went looking for a saved game."],
+  [17, "Pine Walk", "Found an old live recording. Before the intro I could hear myself cheering."],
+  [18, "Toast Crusts", "Radio mode next to the toaster in the morning makes my kitchen feel like an old movie."],
+  [19, "Moon Rabbit", "As a kid I’d worry the last song wouldn’t fit on the tape. Two little reels brought it all back."],
+] as const;
+
 export function ListenerStories() {
+  const en = useEnglish();
+  const stories = en ? englishStories : originalStories;
   return (
     <section className="pod-listeners" aria-labelledby="listeners-title">
-      <h2 className="pod-listener-heading" id="listeners-title">用户好评</h2>
+      <h2 className="pod-listener-heading" id="listeners-title">{en ? "From our listeners" : "用户好评"}</h2>
       {[stories.slice(0, 10), stories.slice(10)].map((row, index) => (
         <div className="pod-story-window" key={index}>
           <div className="pod-story-track">

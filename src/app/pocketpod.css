@@ -900,3 +900,17 @@ html:has(.pod-movie[open]) {
   .pod-tools a:first-child { min-width: 24px; }
   .pod-tools a.pod-note { padding-inline: .5rem; }
 }
+
+/* English shares the same pinned stages. Allow room for longer labels. */
+main[lang="en"] .ipo-hero-sub { text-wrap: balance; }
+main[lang="en"] .pod-mode-title p { max-width: 52ch; margin-inline: auto; }
+main[lang="en"] .ipo-apple-title { text-wrap: balance; }
+.pod-get .pp-channels p { margin: .6rem 0 1.25rem; line-height: 1.55; color: #b6b6bc; }
+.pod-get .pp-channels .pp-link { color: var(--pod-orange); }
+.pod-get .pp-channels .pod-note { padding: .8rem 1.25rem; color: white; }
+@media (max-width: 540px) {
+  main[lang="en"] .pod-mode-nav { font-size: clamp(10px, 2.9vw, 14px); }
+  main[lang="en"] .pod-mode-nav a { padding-inline: .4em; }
+  main[lang="en"] .pod-tools a:first-child span:last-child { display: none; }
+}
+#get.moo-thanks-card { scroll-margin-top: 6rem; }

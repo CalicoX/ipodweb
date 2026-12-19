@@ -1,5 +1,6 @@
 "use client";
 
+import { useEnglish } from "@/components/pocketpod/language";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { trackClick } from "@/lib/analytics";
@@ -19,8 +20,11 @@ const colors = [
 ];
 
 export function Skins() {
+  const en = useEnglish();
   const [active, setActive] = useState(0);
-  const [, name, , text] = skins[active];
+  const [, label, english, description, englishDescription] = skins[active];
+  const name = en ? english : label;
+  const text = en ? englishDescription : description;
   const section = useRef<HTMLElement>(null);
   const [near, setNear] = useState(false);
 
@@ -36,18 +40,18 @@ export function Skins() {
   return (
     <section ref={section} id="pod-skins" className="pod-skins" tabIndex={-1} aria-labelledby="pod-skins-title">
       <h2 className="ipo-apple-title" id="pod-skins-title">
-        九套皮肤，随心切换
+        {en ? "Nine skins to choose from" : "九套皮肤，随心切换"}
       </h2>
       <div className="pod-skin-grid">
-        <div className="pod-picks" role="group" aria-label="选择竖屏皮肤">
-          {skins.map(([id, label], i) => (
+        <div className="pod-picks" role="group" aria-label={en ? "Choose a portrait skin" : "选择竖屏皮肤"}>
+          {skins.map(([id, label, english], i) => (
             <button className="type-copy" key={id} onClick={() => { setActive(i); trackClick("skin_select", id); }} aria-pressed={active === i}>
               <span style={{ backgroundColor: colors[i] }} />
-              {label}
+              {en ? english : label}
             </button>
           ))}
         </div>
-        <div className="pod-phone" role="img" aria-label={`PocketPod ${name}皮肤`}>
+        <div className="pod-phone" role="img" aria-label={en ? `PocketPod ${name} skin` : `PocketPod ${name}皮肤`}>
           {/* Keep the selected preview underneath its own full-resolution image.
               A late response for a different skin must never replace it. */}
           {(near || active !== 0) && (

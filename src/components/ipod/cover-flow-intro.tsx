@@ -1,5 +1,6 @@
 "use client";
 
+import { useEnglish } from "../pocketpod/language";
 import { forwardRef } from "react";
 
 import { COVER_ALBUMS } from "./albums";
@@ -77,6 +78,7 @@ export function quadToMatrix3d(src: Pt[], dst: Pt[]): string {
 }
 
 export const CoverFlowIntro = forwardRef<HTMLDivElement>(function CoverFlowIntro(_props, ref) {
+  const en = useEnglish();
   return (
     <div ref={ref} className="ipo-cfi" aria-hidden>
       <div className="ipo-cfi-comp">
@@ -98,8 +100,8 @@ export const CoverFlowIntro = forwardRef<HTMLDivElement>(function CoverFlowIntro
         <div className="ipo-cfi-meta">
           {COVER_ALBUMS.map((a) => (
             <div key={a.id} className="ipo-cfi-name">
-              <p className="ipo-cfi-title">{a.title}</p>
-              <p className="ipo-cfi-artist">{a.artist}</p>
+              <p className="ipo-cfi-title">{en ? a.titleEn ?? a.title : a.title}</p>
+              <p className="ipo-cfi-artist">{en ? a.artistEn : a.artist}</p>
             </div>
           ))}
         </div>

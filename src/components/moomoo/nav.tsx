@@ -1,5 +1,6 @@
 "use client";
 
+import { useEnglish } from "@/components/pocketpod/language";
 import { useEffect, useRef, type CSSProperties, type MouseEvent } from "react";
 
 export type NavItem = { id: string; index: string; title: string; sub: string };
@@ -21,6 +22,7 @@ const UNDOCK_SLACK = 24;
  * re-renders React.
  */
 export function MoomooNav({ items }: { items: readonly NavItem[] }) {
+  const en = useEnglish();
   const slotRef = useRef<HTMLDivElement>(null);
   const navRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -276,7 +278,7 @@ export function MoomooNav({ items }: { items: readonly NavItem[] }) {
 
   return (
     <div ref={slotRef} className="moo-nav-slot">
-      <nav ref={navRef} className="moo-nav" aria-label="章节目录" onClick={(event) => clickRef.current(event)}>
+      <nav ref={navRef} className="moo-nav" aria-label={en ? "Chapters" : "章节目录"} onClick={(event) => clickRef.current(event)}>
         <div ref={trackRef} className="moo-nav-track">
           <span ref={pillRef} className="moo-nav-pill" aria-hidden />
           <ol className="moo-toc">

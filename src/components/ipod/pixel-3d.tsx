@@ -1,5 +1,6 @@
 "use client";
 
+import { useEnglish } from "@/components/pocketpod/language";
 import { useCallback, useEffect, useRef, useState, type MutableRefObject, type ReactNode } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
@@ -506,6 +507,7 @@ export function Pixel3DStage({
   rearPeek: boolean;
   fallback?: ReactNode;
 }) {
+  const en = useEnglish();
   const wrapRef = useRef<HTMLDivElement>(null);
   const rearPeekRef = useRef(rearPeek);
   const [webglReady, setWebglReady] = useState(false);
@@ -519,7 +521,7 @@ export function Pixel3DStage({
     if (!near) return;
     const wrap = wrapRef.current;
     if (!wrap) return;
-    const canvas = mountStageCanvas(wrap, "可拖拽旋转的 3D Google Pixel 9 Pro 手机模型");
+    const canvas = mountStageCanvas(wrap, (en ? "Pixel 9 Pro in 3D. Drag to rotate." : "可拖拽旋转的 3D Google Pixel 9 Pro 手机模型"));
 
     let disposed = false;
     let renderer: THREE.WebGLRenderer;
@@ -582,7 +584,7 @@ export function Pixel3DStage({
 
     let textures: THREE.CanvasTexture[] = [];
     const fontFamily = getComputedStyle(document.body).fontFamily || "sans-serif";
-    void createPixelScreenTextures(renderer, fontFamily).then((built) => {
+    void createPixelScreenTextures(renderer, fontFamily, undefined, en).then((built) => {
       if (disposed) {
         built.forEach((t) => t.dispose());
         return;
@@ -743,7 +745,7 @@ export function Pixel3DStage({
       });
       releaseRenderer(renderer, canvas);
     };
-  }, [near, gen, progressRef, recover]);
+  }, [en, near, gen, progressRef, recover]);
 
   // Keep reduced-motion progress synced if activeIndex changes via click
   useEffect(() => {
@@ -765,6 +767,7 @@ export function Pixel3DRadioStage({
   progressRef: MutableRefObject<number>;
   fallback?: ReactNode;
 }) {
+  const en = useEnglish();
   const wrapRef = useRef<HTMLDivElement>(null);
   const controllerRef = useRef<RadioDeckCanvasController | null>(null);
   const rearPeekRef = useRef(false);
@@ -784,7 +787,7 @@ export function Pixel3DRadioStage({
     if (!wrap) return;
     const canvas = mountStageCanvas(
       wrap,
-      "可拖拽旋转并直接点按操作的 3D 横屏 Google Pixel 9 Pro 收音机",
+      (en ? "Pixel 9 Pro radio. Tap to play or drag to rotate." : "可拖拽旋转并直接点按操作的 3D 横屏 Google Pixel 9 Pro 收音机"),
     );
 
     let disposed = false;
@@ -1080,7 +1083,7 @@ export function Pixel3DRadioStage({
       });
       releaseRenderer(renderer, canvas);
     };
-  }, [near, gen, progressRef, recover]);
+  }, [en, near, gen, progressRef, recover]);
 
   const sendAction = (action: Parameters<RadioDeckCanvasController["applyAction"]>[0]) => {
     const ctrl = controllerRef.current;
@@ -1106,28 +1109,28 @@ export function Pixel3DRadioStage({
             className="ipo-spin-flip meta corner-round"
             onClick={() => sendAction({ type: "prev" })}
           >
-            上一曲
+            {en ? "Previous" : "上一曲"}
           </button>
           <button
             type="button"
             className="ipo-spin-flip meta corner-round"
             onClick={() => sendAction({ type: "toggle" })}
           >
-            {status.playing ? "暂停" : "播放"}
+            {status.playing ? (en ? "Pause" : "暂停") : (en ? "Play" : "播放")}
           </button>
           <button
             type="button"
             className="ipo-spin-flip meta corner-round"
             onClick={() => sendAction({ type: "next" })}
           >
-            下一曲
+            {en ? "Next" : "下一曲"}
           </button>
           <button
             type="button"
             className="ipo-spin-flip meta corner-round"
             onClick={() => setRearPeek((v) => !v)}
           >
-            {rearPeek ? "回到正面收音机" : "查看背面镜头岛"}
+            {rearPeek ? (en ? "Show radio" : "回到正面收音机") : (en ? "Show cameras" : "查看背面镜头岛")}
           </button>
         </div>
       </div>
@@ -1180,6 +1183,7 @@ export function Pixel3DStill({
   interactive?: boolean;
   className?: string;
 }) {
+  const en = useEnglish();
   const wrapRef = useRef<HTMLDivElement>(null);
   const { near, gen, recover } = useNearViewport(wrapRef);
 
@@ -1198,8 +1202,8 @@ export function Pixel3DStill({
     const canvas = mountStageCanvas(
       wrap,
       landscape
-        ? "可拖拽旋转的 3D 横屏 Google Pixel 9 Pro 收音机"
-        : "可拖拽旋转的 3D Google Pixel 9 Pro 手机模型",
+        ? (en ? "Pixel 9 Pro radio. Drag to rotate." : "可拖拽旋转的 3D 横屏 Google Pixel 9 Pro 收音机")
+        : (en ? "Pixel 9 Pro in 3D. Drag to rotate." : "可拖拽旋转的 3D Google Pixel 9 Pro 手机模型"),
     );
 
     let disposed = false;
@@ -1297,7 +1301,7 @@ export function Pixel3DStill({
         void radio.loadPhotos();
       } else {
         const index = STILL_SCREEN_INDEX[screen as keyof typeof STILL_SCREEN_INDEX] ?? 0;
-        void createPixelScreenTextures(renderer, fontFamily, [index]).then((built) => {
+        void createPixelScreenTextures(renderer, fontFamily, [index], en).then((built) => {
           if (disposed) {
             built.forEach((t) => t.dispose());
             return;
@@ -1458,7 +1462,7 @@ export function Pixel3DStill({
         });
         releaseRenderer(renderer, canvas);
       };
-  }, [near, gen, interactive, landscape, recover, screen]);
+  }, [en, near, gen, interactive, landscape, recover, screen]);
 
   return <div ref={wrapRef} className={["ipo-3d-still", className].filter(Boolean).join(" ")} />;
 }
@@ -1481,6 +1485,7 @@ export function Pixel3DHeroStage({
   fallback?: ReactNode;
   className?: string;
 }) {
+  const en = useEnglish();
   const wrapRef = useRef<HTMLDivElement>(null);
   const modeRef = useRef(mode);
   const sweepSeqRef = useRef(sweepSeq);
@@ -1508,8 +1513,8 @@ export function Pixel3DHeroStage({
     const canvas = mountStageCanvas(
       wrap,
       modeRef.current === "landscape"
-        ? "可拖拽旋转并直接操作的 3D 横屏 Google Pixel 9 Pro 收音机"
-        : "可拖拽旋转的 3D 竖屏 Google Pixel 9 Pro iPod Classic",
+        ? (en ? "Pixel 9 Pro radio. Tap to play or drag to rotate." : "可拖拽旋转并直接操作的 3D 横屏 Google Pixel 9 Pro 收音机")
+        : (en ? "Pixel 9 Pro with a click wheel. Drag to rotate." : "可拖拽旋转的 3D 竖屏 Google Pixel 9 Pro iPod Classic"),
     );
 
     let disposed = false;
@@ -1815,7 +1820,7 @@ export function Pixel3DHeroStage({
       });
       releaseRenderer(renderer, canvas);
     };
-  }, [near, lost]);
+  }, [en, near, lost]);
 
   return <div ref={wrapRef} className={["ipo-3d-hero", className].filter(Boolean).join(" ")} />;
 }

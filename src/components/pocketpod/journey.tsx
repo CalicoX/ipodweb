@@ -1,5 +1,6 @@
 "use client";
 
+import { useEnglish } from "@/components/pocketpod/language";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { readAppScrollY } from "@/lib/app-scroll";
 import { modes } from "@/lib/pocketpod";
@@ -9,17 +10,19 @@ const ease = (t: number) => clamp(t) ** 2 * (3 - 2 * clamp(t));
 const anchor = (i: number) => "pod-" + modes[i].file;
 
 function Mode({ index }: { index: number }) {
+  const en = useEnglish();
   const item = modes[index];
+  const name = en ? item.en : item.name;
   return (
     <section
       className={`pod-scene pod-mode ${item.file}`}
       style={{ "--mode-color": item.color } as CSSProperties}
-      aria-label={item.name}
+      aria-label={name}
     >
       <div className="pod-mode-title">
-        <div className="pod-counter">0{index + 1} / 05　横屏播放模式</div>
-        <h2 className="type-page">{item.name}</h2>
-        <p className="type-body text-mute">{item.text}</p>
+        <div className="pod-counter">0{index + 1} / 05　{en ? "Landscape player" : "横屏播放模式"}</div>
+        <h2 className="type-page">{name}</h2>
+        <p className="type-body text-mute">{en ? item.description : item.text}</p>
       </div>
       <div className="pod-phone pod-wide">
         <div className="pod-display">
@@ -30,7 +33,7 @@ function Mode({ index }: { index: number }) {
             preload="none"
             poster={`/pod/${item.file}.webp`}
             src={`/pod/${item.file}.mp4`}
-            aria-label={`${item.name}操作演示`}
+            aria-label={en ? `${name} demo` : `${name}操作演示`}
           />
           <span className="pod-focus" style={{ left: `${item.x}%`, top: `${item.y}%` }} />
         </div>
@@ -40,6 +43,7 @@ function Mode({ index }: { index: number }) {
 }
 
 export function Journey({ children }: { children: React.ReactNode }) {
+  const en = useEnglish();
   const root = useRef<HTMLDivElement>(null);
   const [current, setCurrent] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -222,6 +226,7 @@ export function Journey({ children }: { children: React.ReactNode }) {
       tabIndex={-1}
       style={{ "--count": modes.length } as CSSProperties}
     >
+      {en && <span className="pod-jump" id="players" style={{ "--i": 1 } as CSSProperties} />}
       {modes.map((m, i) => (
         <span
           key={m.file}
@@ -244,13 +249,13 @@ export function Journey({ children }: { children: React.ReactNode }) {
         {modes.map((m, i) => (
           <Mode key={m.file} index={i} />
         ))}
-        <nav className="pod-mode-nav" aria-label="切换播放模式" hidden={current === 0}>
+        <nav className="pod-mode-nav" aria-label={en ? "Choose a player" : "切换播放模式"} hidden={current === 0}>
           {modes.map((m, i) => (
             <a href={`#${anchor(i)}`} key={m.file} aria-current={current === i + 1 ? "step" : undefined}>
-              {m.name}
+              {en ? m.en : m.name}
             </a>
           ))}
-          <button aria-label={paused ? "播放操作演示" : "暂停操作演示"} onClick={() => setPaused(!paused)}>
+          <button aria-label={en ? (paused ? "Play demo" : "Pause demo") : (paused ? "播放操作演示" : "暂停操作演示")} onClick={() => setPaused(!paused)}>
             {paused ? "▶" : "Ⅱ"}
           </button>
         </nav>

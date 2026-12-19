@@ -1,12 +1,13 @@
 "use client";
 
+import { useEnglish } from "@/components/pocketpod/language";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { lockAppScroll, unlockAppScroll } from "@/lib/app-scroll";
 import { trackClick } from "@/lib/analytics";
 import { guideLinks } from "@/lib/guides";
-import { faq, gumroadOffer, price, xhs } from "@/lib/pocketpod";
+import { englishFaq, faq, gumroadOffer, price, xhs } from "@/lib/pocketpod";
 
 export function NoteLink({ children, placement }: { children: React.ReactNode; placement: "hero" | "footer" | "guide" | "download" | "changelog" | "english" }) {
   return (
@@ -38,9 +39,10 @@ export function PurchaseLink({ href, primary, en, children }: {
 }
 
 export function Movie({ demo = false }: { demo?: boolean }) {
+  const en = useEnglish();
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
-  const label = demo ? "看转盘选歌演示" : "观看宣传片";
+  const label = en ? (demo ? "Watch the wheel" : "Watch trailer") : (demo ? "看转盘选歌演示" : "观看宣传片");
   useEffect(() => {
     if (!open) return;
     const modal = dialog.current!;
@@ -72,7 +74,7 @@ export function Movie({ demo = false }: { demo?: boolean }) {
       >
         <button
           type="button"
-          aria-label="关闭"
+          aria-label={en ? "Close" : "关闭"}
           className="corner-round"
           onClick={() => dialog.current?.close()}
         >
@@ -93,15 +95,17 @@ export function Movie({ demo = false }: { demo?: boolean }) {
 }
 
 export function HeroTools() {
+  const en = useEnglish();
   return (
     <div className="pod-tools type-copy">
-      <a href="#ipo-overview" aria-label="功能目录">
+      <a href="#ipo-overview" aria-label={en ? "Contents" : "功能目录"}>
         <span className="pod-bars" aria-hidden />
-        <span>功能目录</span>
+        <span>{en ? "Contents" : "功能目录"}</span>
       </a>
-      <a className="pod-language" href="/en?lang=en" hrefLang="en" lang="en">English</a>
+      <a className="pod-language" href={en ? "/?lang=zh" : "/en?lang=en"} hrefLang={en ? "zh-CN" : "en"} lang={en ? "zh-CN" : "en"}>{en ? "中文" : "English"}</a>
       <Movie />
-      <Link className="pod-note corner-round" href="/download" onClick={() => trackClick("download_click", "hero")}>获取安卓版</Link>
+      {en ? <a className="pod-note corner-round" href="#get">Get the app</a> :
+        <Link className="pod-note corner-round" href="/download" onClick={() => trackClick("download_click", "hero")}>获取安卓版</Link>}
     </div>
   );
 }
@@ -122,7 +126,8 @@ export function Ribbon() {
   );
 }
 
-export function GetPod() {
+export function GetPod({ purchase }: { purchase?: React.ReactNode }) {
+  const en = useEnglish();
   return (
     <div className="pod-get">
       <Image
@@ -130,38 +135,53 @@ export function GetPod() {
         src="/pod/note.svg"
         width={152}
         height={152}
-        alt="扫码查看 PocketPod 小红书更新笔记"
+        alt={en ? "Scan for PocketPod updates on RedNote" : "扫码查看 PocketPod 小红书更新笔记"}
       />
-      <p className="type-body">小红书 {price} 人工发码，Gumroad US${gumroadOffer.price} 自动发码。购买前请先确认机型兼容性。</p>
-      <Link className="pod-note corner-round" href="/download" onClick={() => trackClick("download_click", "footer")}>查看购买与安装说明</Link>
-      <p className="type-copy">
-        <a href={gumroadOffer.url} target="_blank" rel="noopener noreferrer" onClick={() => trackClick("gumroad_click", "footer")}>Gumroad ↗</a> · <a href="https://ifdian.net/a/pocketpod" target="_blank" rel="noopener noreferrer" style={{ textDecoration: "underline" }}>Still.Pilot 的爱发电主页 ↗</a>
-      </p>
-      <nav className="pod-more" aria-label="更多 PocketPod 页面">
-        <Link href="/features">功能体验</Link>
-        <Link href="/changelog">更新日志</Link>
-        <a href="/en?lang=en" hrefLang="en" lang="en">English</a>
-      </nav>
+      {en ? (
+        <>
+          {purchase}
+          <nav className="pod-more" aria-label="More about PocketPod">
+            <a href="#ipo-features">Features</a>
+            <Link href="/changelog">Release notes (Chinese)</Link>
+            <a href="https://ifdian.net/a/pocketpod" target="_blank" rel="noopener noreferrer">Afdian ↗</a>
+            <Link prefetch={false} href="/?lang=zh" hrefLang="zh-CN" lang="zh-CN">中文</Link>
+          </nav>
+        </>
+      ) : (
+        <>
+          <p className="type-body">小红书 {price} 人工发码，Gumroad US${gumroadOffer.price} 自动发码。购买前请先确认机型兼容性。</p>
+          <Link className="pod-note corner-round" href="/download" onClick={() => trackClick("download_click", "footer")}>查看购买与安装说明</Link>
+          <p className="type-copy">
+            <a href={gumroadOffer.url} target="_blank" rel="noopener noreferrer" onClick={() => trackClick("gumroad_click", "footer")}>Gumroad ↗</a> · <a href="https://ifdian.net/a/pocketpod" target="_blank" rel="noopener noreferrer" style={{ textDecoration: "underline" }}>Still.Pilot 的爱发电主页 ↗</a>
+          </p>
+          <nav className="pod-more" aria-label="更多 PocketPod 页面">
+            <Link href="/features">功能体验</Link>
+            <Link href="/changelog">更新日志</Link>
+            <a href="/en?lang=en" hrefLang="en" lang="en">English</a>
+          </nav>
+        </>
+      )}
     </div>
   );
 }
 
 export function Questions() {
+  const en = useEnglish();
   return (
     <section className="pod-faq" aria-labelledby="pod-faq-title">
       <h2 className="type-section" id="pod-faq-title">
-        常见问题
+        {en ? "Frequently asked questions" : "常见问题"}
       </h2>
-      {faq.map(([q, a]) => (
+      {(en ? englishFaq : faq).map(([q, a]) => (
         <details key={q}>
           <summary>{q}</summary>
           <p className="type-body text-mute">{a}</p>
         </details>
       ))}
       <nav className="pod-guide-links" aria-labelledby="pod-guide-title">
-        <h2 className="type-section" id="pod-guide-title">PocketPod 使用指南</h2>
-        {guideLinks.map(({ slug, title }) => (
-          <Link key={slug} href={`/guides/${slug}`}>{title}</Link>
+        <h2 className="type-section" id="pod-guide-title">{en ? "PocketPod guides (Chinese)" : "PocketPod 使用指南"}</h2>
+        {guideLinks.map(({ slug, title, english }) => (
+          <Link key={slug} href={`/guides/${slug}`}>{en ? english : title}</Link>
         ))}
       </nav>
     </section>

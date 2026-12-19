@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { SiteFooter } from "@/components/pocketpod/site-footer";
 import type { Metadata, Viewport } from "next";
 import { SmoothScroll } from "@/components/smooth-scroll";
 import { description, name, siteURL, title } from "@/lib/pocketpod";
@@ -43,11 +43,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="min-h-full" suppressHydrationWarning>
         <SmoothScroll>{children}</SmoothScroll>
-        <footer className="pod-contact">
-          <Link href="/legal/privacy">隐私政策 · Privacy</Link>
-          <Link href="/legal/terms">服务条款 · Terms</Link>
-          <Link href="/legal/refunds">退款政策 · Refunds</Link>
-        </footer>
+        <SiteFooter />
       </body>
     </html>
   );
