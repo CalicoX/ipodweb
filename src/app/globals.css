@@ -886,6 +886,7 @@ body {
 }
 
 .ipo-hero-magnet {
+  background: radial-gradient(#ffffff24 0.8px, transparent 1px) center / 22px 22px;
   position: absolute;
   inset: 0;
   z-index: 1;
@@ -964,7 +965,7 @@ body {
 }
 
 .ipo-hero-stage {
-  --hero-scan: 0;
+  --hero-scan: 100;
   --hero-scan-alpha: 0;
   position: relative;
   z-index: 2;
@@ -1107,6 +1108,9 @@ body {
 .ipo-hero-device-stage {
   width: 100%;
   height: 100%;
+}
+
+.ipo-hero-stage[data-blueprint] .ipo-hero-device-stage {
   clip-path: inset(0% 0% calc((100 - var(--hero-scan, 0)) * 1%) 0%);
 }
 

@@ -7,7 +7,6 @@ import {
   useState,
   type CSSProperties,
   type MutableRefObject,
-  type PointerEvent,
   type ReactNode,
 } from "react";
 import Link from "next/link";
@@ -31,7 +30,6 @@ import {
   buildIsoNasSpec,
   buildIsoWheelSpec,
   HeroBlueprint,
-  HeroMagneticDots,
   setupIsoBentoAnimations,
 } from "./iso-art";
 import { PIXEL_STAGE_SKINS, Pixel3DHeroStage, Pixel3DRadioStage, Pixel3DStage, Pixel3DStill } from "./pixel-3d";
@@ -722,7 +720,7 @@ function Hero() {
   const [bpRun, setBpRun] = useState<{ sheet: "portrait" | "landscape"; compact: boolean; key: number } | null>(null);
   const [sweepSeq, setSweepSeq] = useState(1);
 
-  const heroRef = useRef<HTMLElement>(null);
+  const [interactive, setInteractive] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
   const deviceStageRef = useRef<HTMLDivElement>(null);
   const handoffTweenRef = useRef<gsap.core.Animation | null>(null);
@@ -731,6 +729,7 @@ function Hero() {
 
   const playBlueprint = () => {
     if (!stageRef.current || bpRun) return;
+    setInteractive(true);
     gsap.set(stageRef.current, { "--hero-scan": 0, "--hero-scan-alpha": 0 });
     setBpRun({ sheet: stageMode, compact: window.matchMedia("(max-width: 767px)").matches, key: sweepSeq });
   };
@@ -762,28 +761,16 @@ function Hero() {
     handoffTweenRef.current?.kill();
     setBpRun(null);
     if (stageRef.current) gsap.set(stageRef.current, { "--hero-scan": 100, "--hero-scan-alpha": 0 });
+    setInteractive(true);
     setStageMode(nextMode);
-  };
-
-  const onHeroPointerMove = (e: PointerEvent<HTMLElement>) => {
-    if (e.pointerType !== "mouse") return;
-    const el = heroRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 100;
-    const y = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 100;
-    el.style.setProperty("--hx", `${x.toFixed(1)}%`);
-    el.style.setProperty("--hy", `${y.toFixed(1)}%`);
   };
 
   return (
     <section
-      ref={heroRef}
       className="ipo-hero pod-scene" data-view={stageMode}
       aria-labelledby="ipo-title"
-      onPointerMove={onHeroPointerMove}
     >
-      <HeroMagneticDots />
+      <div className="ipo-hero-magnet" aria-hidden />
       <HeroTools />
       <div className="ipo-hero-copy">
         <h1 id="ipo-title" className="ipo-hero-title">
@@ -792,7 +779,7 @@ function Hero() {
         <p className="ipo-hero-sub type-lead">转动选歌，横过来换碟。</p>
       </div>
 
-      <div ref={stageRef} className="ipo-hero-stage">
+      <div ref={stageRef} className="ipo-hero-stage" data-blueprint={!!bpRun || undefined}>
         <div className="ipo-hero-glow" aria-hidden />
         <Ribbon />
         <span className="pod-focus" aria-hidden/>
@@ -809,11 +796,16 @@ function Hero() {
         </div>
         <div className="ipo-hero-device-layer">
           <div ref={deviceStageRef} className="ipo-hero-device-stage">
-            <Pixel3DHeroStage
-              mode={stageMode}
-              sweepSeq={sweepSeq}
-              className="ipo-hero-device"
-            />
+            {interactive ? (
+              <Pixel3DHeroStage mode={stageMode} sweepSeq={sweepSeq} className="ipo-hero-device" />
+            ) : (
+              <button
+                type="button"
+                className="ipo-3d-hero ipo-hero-device"
+                aria-label="开启 3D 手机互动"
+                onClick={() => setInteractive(true)}
+              />
+            )}
           </div>
           <div className="ipo-hero-scanline" aria-hidden="true" />
         </div>

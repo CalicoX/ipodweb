@@ -1486,7 +1486,8 @@ export function Pixel3DHeroStage({
   const sweepSeqRef = useRef(sweepSeq);
   const hasRevealedOnceRef = useRef(sweepSeq > 0);
   const triggerSweepRef = useRef<((targetMode: "portrait" | "landscape") => void) | null>(null);
-  const { near, gen, recover } = useNearViewport(wrapRef, "550px 0px", true);
+  const [lost, setLost] = useState(false);
+  const { near } = useNearViewport(wrapRef, "550px 0px", true);
 
   useEffect(() => {
     modeRef.current = mode;
@@ -1501,7 +1502,7 @@ export function Pixel3DHeroStage({
   }, [sweepSeq]);
 
   useEffect(() => {
-    if (!near) return;
+    if (!near || lost) return;
     const wrap = wrapRef.current;
     if (!wrap) return;
     const canvas = mountStageCanvas(
@@ -1528,7 +1529,8 @@ export function Pixel3DHeroStage({
 
     const onContextLost = (e: Event) => {
       e.preventDefault();
-      if (!disposed) queueMicrotask(recover);
+      // Keep the poster visible if the GPU cannot sustain this scene.
+      if (!disposed) setLost(true);
     };
     canvas.addEventListener("webglcontextlost", onContextLost);
 
@@ -1594,11 +1596,11 @@ export function Pixel3DHeroStage({
       if (portraitTex) phone.screenMat.uniforms.uTexA.value = portraitTex;
       phone.screenMat.uniforms.uTexB.value = ctrl.texture;
       texturesReady = true;
-      canvas.dataset.ready = "true";
       if (sweepSeqRef.current > 0 && bootStart === 0) {
         bootStart = reduceMotion ? performance.now() - 3000 : performance.now();
       }
       renderer.render(scene, camera);
+      canvas.dataset.ready = "true";
     });
 
     // Exact 1:1 camera Z matching the enlarged 231.1 × 484 (Portrait) and
@@ -1714,7 +1716,7 @@ export function Pixel3DHeroStage({
       if (disposed || !visible) return;
       const dt = Math.min(80, now - lastTime);
       lastTime = now;
-      const elapsedSec = bootStart > 0 ? Math.max(0, (now - bootStart) / 1000) : 0;
+      const elapsedSec = bootStart !== 0 ? Math.max(0, (now - bootStart) / 1000) : 0;
       const bootSweep = reduceMotion ? 1 : smoothstep(clamp(elapsedSec / 1.35));
 
       // Studio light sweep across the 1:1 aligned model as the scanline passes
@@ -1811,7 +1813,7 @@ export function Pixel3DHeroStage({
       });
       releaseRenderer(renderer, canvas);
     };
-  }, [near, gen, recover]);
+  }, [near, lost]);
 
   return <div ref={wrapRef} className={["ipo-3d-hero", className].filter(Boolean).join(" ")} />;
 }
