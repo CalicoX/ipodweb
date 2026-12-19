@@ -836,25 +836,12 @@ html:has(.pod-movie[open]) {
   --card-gap: clamp(.75rem, 1.4vw, 1.25rem);
 }
 .pod-listener-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
   max-width: 74rem;
   margin: 0 auto 2rem;
   padding: 0 var(--gutter);
+  font-size: clamp(1.7rem, 4vw, 3rem);
+  font-weight: 600;
 }
-.pod-listeners h2 { font-size: clamp(1.7rem, 4vw, 3rem); font-weight: 600; }
-.pod-listener-heading small { display: inline-block; vertical-align: middle; font-size: .875rem; font-weight: 400; color: #b5b5ba; }
-.pod-listener-heading button {
-  flex: none;
-  padding: .7rem 1rem;
-  border: 1px solid #ffffff40;
-  border-radius: 2rem;
-  font-size: .875rem;
-  cursor: pointer;
-}
-.pod-listener-heading button:hover { color: var(--pod-orange); }
 .pod-story-window {
   overflow: clip;
   mask-image: linear-gradient(90deg, transparent, black 6%, black 94%, transparent);
@@ -884,13 +871,9 @@ html:has(.pod-movie[open]) {
 @media (prefers-reduced-motion: no-preference) {
   .pod-story-track { animation: pod-stories 95s linear infinite; }
   .pod-story-window:last-child .pod-story-track { animation-direction: reverse; animation-delay: -9s; }
-  .pod-listeners[data-paused="true"] .pod-story-track { animation-play-state: paused; }
-}
-@media (hover: hover) {
-  .pod-story-window:hover .pod-story-track { animation-play-state: paused; }
 }
 @keyframes pod-stories { to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) {
-  .pod-listener-heading button, .pod-story-track ul[aria-hidden] { display: none; }
+  .pod-story-track ul[aria-hidden] { display: none; }
   .pod-story-window { overflow-x: auto; mask-image: none; padding-inline: var(--gutter); }
 }

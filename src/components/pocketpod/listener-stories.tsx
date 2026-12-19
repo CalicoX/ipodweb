@@ -1,7 +1,3 @@
-"use client";
-
-import { useState } from "react";
-
 const stories = [
   [0, "橘子汽水", "横过来那一刻，手机支架终于有了正经工作。现在它是我的桌面 CD 机。"],
   [1, "晚安电台", "睡前换成夜色皮肤，把亮度调低，听完这一面就睡。"],
@@ -26,15 +22,9 @@ const stories = [
 ] as const;
 
 export function ListenerStories() {
-  const [paused, setPaused] = useState(false);
   return (
-    <section className="pod-listeners" aria-labelledby="listeners-title" data-paused={paused}>
-      <div className="pod-listener-heading">
-        <h2 id="listeners-title">听歌小剧场 <small>角色演绎</small></h2>
-        <button type="button" onClick={() => setPaused(!paused)}>
-          {paused ? "继续滚动" : "暂停滚动"}
-        </button>
-      </div>
+    <section className="pod-listeners" aria-labelledby="listeners-title">
+      <h2 className="pod-listener-heading" id="listeners-title">用户好评示例</h2>
       {[stories.slice(0, 10), stories.slice(10)].map((row, index) => (
         <div className="pod-story-window" key={index}>
           <div className="pod-story-track">
