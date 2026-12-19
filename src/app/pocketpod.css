@@ -841,10 +841,25 @@ html:has(.pod-movie[open]) {
   color: var(--ipo-tx);
 }
 .pod-listeners > div { display: grid; gap: 1rem; }
-.pod-listeners > div:first-child { flex: 1 1 30rem; max-width: 36rem; }
+.pod-listeners h2 { width: 100%; }
 .pod-listeners h2 { font-size: clamp(1.6rem, 3.4vw, 3rem); line-height: 1.22; font-weight: 600; }
 .pod-listeners p, .pod-listeners small { color: #b5b5ba; line-height: 1.75; }
 .pod-listeners strong, .pod-listeners a:hover { color: var(--pod-orange); }
 .pod-listeners strong { font-size: 1.5rem; }
 .pod-listeners a { padding: .55rem 0; border-bottom: 1px solid var(--rule); }
-.pod-listeners blockquote { border-left: 2px solid var(--pod-orange); padding-left: 1rem; }
+.pod-scenes {
+  width: 100%;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+}
+.pod-scenes article {
+  border: 1px solid #ffffff1c;
+  border-radius: 1.25rem;
+  background: #121214;
+  padding: clamp(1.2rem, 2vw, 2rem);
+}
+.pod-scenes header { display: flex; align-items: center; justify-content: space-between; }
+.pod-scenes time { font: 600 1.1rem monospace; color: var(--pod-orange); }
+.pod-scenes article:nth-child(2) time { color: var(--pod-gold); }
+.pod-scenes article:last-child time { color: var(--pod-mint); }
+.pod-listeners h3 { font-size: 1.25rem; font-weight: 600; }
+.pod-scenes h3 { margin: 1.5rem 0 .75rem; }

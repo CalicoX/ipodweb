@@ -1238,8 +1238,11 @@ const PROOF_STATS: Array<{ value: string; unit?: string; caption: string }> = [
   { value: "5", unit: "种", caption: "横屏播放模式" },
 ];
 
-// Only include buyer quotes approved for anonymous publication.
-const listenerStories: readonly string[] = [];
+const listeningScenes = [
+  ["08:15", "地铁上，转盘选歌", "我本来只想找一首歌。拇指转过两格，看见高中时天天听的那张专辑，干脆从第一首开始放。"],
+  ["14:30", "书桌上，透明 CD 机", "我把手机横着架在键盘旁边。写东西卡住的时候，就看着那张碟转两圈。"],
+  ["23:10", "关灯前，磁带慢慢转", "小时候听磁带，最怕听到一半要爬起来翻面。现在躺在床上，倒有点想念那一声咔哒了。"],
+] as const;
 
 function ListenerStories() {
   const body = encodeURIComponent([
@@ -1249,11 +1252,19 @@ function ListenerStories() {
   ].join("\n\n"));
   return (
     <section className="pod-listeners" aria-labelledby="listeners-title">
+      <h2 id="listeners-title">一天里，听歌的三个瞬间</h2>
+      <div className="pod-scenes">
+        {listeningScenes.map(([time, title, story]) => (
+          <article key={time}>
+            <header><time>{time}</time><small>虚构情景</small></header>
+            <h3>{title}</h3>
+            <p>{story}</p>
+          </article>
+        ))}
+      </div>
       <div>
         <p>小红书已售 <strong>60+</strong> 份</p>
-        <h2 id="listeners-title">{listenerStories.length ? "听听买家怎么说" : "你把随身听带去了哪里？"}</h2>
-        {listenerStories.map((quote) => <blockquote key={quote}>“{quote}”</blockquote>)}
-        <p>通勤时用转盘选歌，还是把手机横放在书桌上，看唱片转一整面？欢迎写下你的使用感受。</p>
+        <h3>你把随身听带去了哪里？</h3>
       </div>
       <div>
         <a href={xhs} target="_blank" rel="noopener noreferrer">去小红书看原帖和评论 ↗</a>
