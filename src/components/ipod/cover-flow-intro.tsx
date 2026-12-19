@@ -90,7 +90,7 @@ export const CoverFlowIntro = forwardRef<HTMLDivElement>(function CoverFlowIntro
           {COVER_ALBUMS.map((a) => (
             <div key={a.id} className="ipo-cfi-item">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={a.src} alt="" draggable={false} className="ipo-cfi-art" />
+              <img loading="lazy" decoding="async" fetchPriority="low" src={a.src} alt="" draggable={false} className="ipo-cfi-art" />
               <span className="ipo-cfi-reflect" style={{ backgroundImage: `url(${a.src})` }} />
             </div>
           ))}

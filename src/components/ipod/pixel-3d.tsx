@@ -1584,7 +1584,7 @@ export function Pixel3DHeroStage({
       }
     };
 
-    void ctrl.loadPhotos();
+    let radioPhotosRequested = false;
     void createPixelScreenTextures(renderer, fontFamily, [0]).then((built) => {
       if (disposed) {
         built.forEach((t) => t.dispose());
@@ -1730,6 +1730,10 @@ export function Pixel3DHeroStage({
       scene.environmentIntensity = lerp(0.52, 0.78, bootSweep);
 
       const isLand = modeRef.current === "landscape";
+      if (isLand && !radioPhotosRequested) {
+        radioPhotosRequested = true;
+        void ctrl.loadPhotos();
+      }
       const targetRotZ = isLand ? Math.PI / 2 : 0;
       const targetMix = isLand ? 1 : 0;
       const rotProgress = clamp(pose.rotZ / (Math.PI / 2), 0, 1);

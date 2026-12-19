@@ -5,6 +5,8 @@ const nextConfig: NextConfig = {
   // either host must be allowed or the other tab reloads in a loop.
   allowedDevOrigins: ["127.0.0.1", "localhost"],
   devIndicators: false,
+  // Let the server-rendered intro paint without a blocking CSS round trip.
+  experimental: { inlineCss: true },
   async headers() {
     return [
       {

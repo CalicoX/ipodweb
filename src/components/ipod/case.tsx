@@ -719,51 +719,26 @@ function IpodRoot({
 
 function Hero() {
   const [stageMode, setStageMode] = useState<"portrait" | "landscape">("portrait");
-  const [intro, setIntro] = useState<"pending" | "compact" | "wide" | "done">("pending");
+  const [intro, setIntro] = useState(true);
   const [revealing, setRevealing] = useState(false);
-  const stageRef = useRef<HTMLDivElement>(null);
   const deviceStageRef = useRef<HTMLDivElement>(null);
-  const handoffTweenRef = useRef<gsap.core.Animation | null>(null);
 
+  // The CSS sweep may already be in progress or finished at hydration.
   useLayoutEffect(() => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const compact = window.matchMedia("(max-width: 767px)").matches;
-    const frame = requestAnimationFrame(() => {
-      setIntro((current) => current !== "pending" || reduced ? "done" : compact ? "compact" : "wide");
-    });
-    return () => {
-      cancelAnimationFrame(frame);
-      handoffTweenRef.current?.kill();
-    };
+    const stage = deviceStageRef.current;
+    if (!stage) return;
+    const sweep = stage.getAnimations?.().find(
+      (animation) => (animation as CSSAnimation).animationName === "pod-device-in",
+    );
+    let active = true;
+    const finish = () => { if (active) setIntro(false); };
+    if (sweep) sweep.finished.then(finish, finish);
+    else queueMicrotask(finish);
+    return () => { active = false; };
   }, []);
 
-  const revealModelFromBlueprint = () => {
-    const stage = stageRef.current;
-    const deviceStage = deviceStageRef.current;
-    if (!stage || !deviceStage) return;
-    handoffTweenRef.current?.kill();
-    setRevealing(true);
-    gsap.set(deviceStage, { opacity: 1, scale: 1 });
-    const tl = gsap.timeline({
-      onComplete: () => {
-        setIntro("done");
-      },
-    });
-    tl.fromTo(
-      stage,
-      { "--hero-scan": 0, "--hero-scan-alpha": 0 },
-      { "--hero-scan": 100, duration: 1.35, ease: "power2.inOut" },
-      0,
-    );
-    tl.to(stage, { "--hero-scan-alpha": 1, duration: 0.16, ease: "power2.out" }, 0);
-    tl.to(stage, { "--hero-scan-alpha": 0, duration: 0.24, ease: "power2.in" }, 1.11);
-    handoffTweenRef.current = tl;
-  };
-
   const switchHeroMode = (nextMode: "portrait" | "landscape") => {
-    handoffTweenRef.current?.kill();
-    setIntro("done");
-    if (stageRef.current) gsap.set(stageRef.current, { "--hero-scan": 100, "--hero-scan-alpha": 0 });
+    setIntro(false);
     setStageMode(nextMode);
   };
 
@@ -781,24 +756,27 @@ function Hero() {
         <p className="ipo-hero-sub type-lead">转动选歌，横过来换碟。</p>
       </div>
 
-      <div ref={stageRef} className="ipo-hero-stage" data-blueprint={intro === "done" ? undefined : intro}>
+      <div className="ipo-hero-stage" data-blueprint={intro || undefined}>
         <div className="ipo-hero-glow" aria-hidden />
         <Ribbon />
         <span className="pod-focus" aria-hidden/>
-        <div className="ipo-hero-bp-stage" aria-hidden="true">
-          {intro === "compact" || intro === "wide" ? (
-            <HeroBlueprint
-              sheet="portrait"
-              compact={intro === "compact"}
-              onRevealModel={revealModelFromBlueprint}
-            />
-          ) : null}
-        </div>
+        {intro && (
+          <div className="ipo-hero-bp-stage" aria-hidden="true">
+            <HeroBlueprint />
+            <HeroBlueprint compact />
+          </div>
+        )}
         <div className="ipo-hero-device-layer">
-          <div ref={deviceStageRef} className="ipo-hero-device-stage">
+          <div
+            ref={deviceStageRef}
+            className="ipo-hero-device-stage"
+            onAnimationStart={(event) => {
+              if (event.animationName === "pod-device-in") setRevealing(true);
+            }}
+          >
             <Pixel3DHeroStage
               mode={stageMode}
-              sweepSeq={revealing || intro === "done" ? 1 : 0}
+              sweepSeq={revealing || !intro ? 1 : 0}
               className="ipo-hero-device"
             />
           </div>

@@ -965,8 +965,6 @@ body {
 }
 
 .ipo-hero-stage {
-  --hero-scan: 100;
-  --hero-scan-alpha: 0;
   position: relative;
   z-index: 2;
   flex: 0 0 auto;
@@ -1019,7 +1017,6 @@ body {
   display: grid;
   place-items: center;
   pointer-events: none;
-  clip-path: inset(calc(var(--hero-scan, 0) * 1%) 0% 0% 0%);
   background: radial-gradient(
     ellipse 86% 88% at 50% 50%,
     rgb(22 23 27 / 0.88) 0%,
@@ -1110,20 +1107,16 @@ body {
   height: 100%;
 }
 
-.ipo-hero-stage[data-blueprint] .ipo-hero-device-stage {
-  clip-path: inset(0% 0% calc((100 - var(--hero-scan, 0)) * 1%) 0%);
-}
-
 .ipo-hero-scanline {
   position: absolute;
   left: 50%;
-  top: calc(var(--hero-scan, 0) * 1%);
+  top: 0;
   z-index: 5;
   width: min(34rem, 84%);
   height: 2px;
   translate: -50% -50%;
   pointer-events: none;
-  opacity: var(--hero-scan-alpha, 0);
+  opacity: 0;
   background: linear-gradient(
     90deg,
     transparent 0%,

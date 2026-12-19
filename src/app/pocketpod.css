@@ -790,15 +790,40 @@ html:has(.pod-movie[open]) {
   .pod-tools .pod-watch { min-height: 40px; }
   .ipo-hero-switch-btn { font-size: 13px; padding-inline: .68rem; }
 }
-@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  .ipo-hero-stage[data-blueprint] { --hero-scan: 0; }
-  /* Still show the phone if the client bundle fails to load. */
-  .ipo-hero-stage[data-blueprint="pending"] .ipo-hero-device-stage {
-    animation: pod-intro-fallback 0s 5s forwards;
+.ipo-hero-bp-stage { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .ipo-hero-stage[data-blueprint] { --scan: 1.35s cubic-bezier(.65,0,.35,1) 1.97s; }
+  .ipo-hero-bp-stage {
+    display: grid;
+    animation: pod-sheet-out var(--scan) both;
+  }
+  .ipo-hero-bp-line:not(.is-grid) {
+    stroke-dasharray: 1;
+    animation: pod-draw .8s ease-in-out var(--start, 0s) both;
+  }
+  .ipo-hero-bp-line.is-frame { --start: .15s; }
+  .ipo-hero-bp-line.is-ui { --start: .55s; }
+  .ipo-hero-bp-line.is-accent { --start: .85s; }
+  .ipo-hero-bp-line.is-dim { --start: 1.05s; }
+  .ipo-hero-bp-line.is-grid { animation: pod-ink .45s both; }
+  .ipo-hero-bp-dots, .ipo-hero-bp-labels { animation: pod-ink .55s 1.25s both; }
+  .ipo-hero-stage[data-blueprint] .ipo-hero-device-stage {
+    animation: pod-device-in var(--scan) backwards;
+  }
+  .ipo-hero-stage[data-blueprint] .ipo-hero-scanline {
+    animation: pod-scan var(--scan) both;
   }
 }
-@keyframes pod-intro-fallback {
-  to { clip-path: none; }
+@media (max-width: 767px) { .ipo-hero-bp[data-compact="false"] { display: none; } }
+@media (min-width: 768px) { .ipo-hero-bp[data-compact="true"] { display: none; } }
+@keyframes pod-draw { from { stroke-dashoffset: 1; opacity: 0; } 15% { opacity: 1; } to { stroke-dashoffset: 0; } }
+@keyframes pod-ink { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pod-sheet-out { from { clip-path: inset(0); } to { clip-path: inset(100% 0 0); } }
+@keyframes pod-device-in { from { clip-path: inset(0 0 100%); } to { clip-path: inset(0); } }
+@keyframes pod-scan {
+  from { top: 0; opacity: 0; }
+  14%, 85% { opacity: 1; }
+  to { top: 100%; opacity: 0; }
 }
 
 .pod-listeners {

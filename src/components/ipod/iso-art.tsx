@@ -1,13 +1,10 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-import {
-  buildHeroLandscapeBlueprint,
-  buildHeroPortraitBlueprint,
-} from "./hero-blueprint";
+import { buildHeroPortraitBlueprint } from "./hero-blueprint";
 import type { BentoSvgSpec } from "./iso-geometry";
 
 export type { BentoSvgSpec } from "./iso-geometry";
@@ -271,99 +268,12 @@ export function setupIsoBentoAnimations(root: HTMLElement): () => void {
   };
 }
 
-/* ============================================================================
- * HeroBlueprint — One-shot detailed CAD Blueprint drafting sequence.
- * Draws faithful Portrait or Landscape engineering sheets via GSAP line-trim
- * (grid → axes → chassis frame → UI geometry → dimensions & labels), pauses
- * briefly, then dissolves out as the 3D Pixel model is swept with studio light.
- * ========================================================================== */
-export function HeroBlueprint({
-  sheet,
-  compact = false,
-  onRevealModel,
-}: {
-  sheet: "portrait" | "landscape";
-  compact?: boolean;
-  onRevealModel: () => void;
-}) {
-  const wrapRef = useRef<HTMLDivElement>(null);
-  const revealCbRef = useRef(onRevealModel);
-
-  useEffect(() => {
-    revealCbRef.current = onRevealModel;
-  }, [onRevealModel]);
-
-  const blueprint = useMemo(
-    () => (sheet === "landscape" ? buildHeroLandscapeBlueprint(compact) : buildHeroPortraitBlueprint(compact)),
-    [sheet, compact],
-  );
-
-  useLayoutEffect(() => {
-    const wrap = wrapRef.current;
-    if (!wrap) return;
-
-    const grid = Array.from(wrap.querySelectorAll<SVGPathElement>(".ipo-hero-bp-line.is-grid"));
-    const axis = Array.from(wrap.querySelectorAll<SVGPathElement>(".ipo-hero-bp-line.is-axis"));
-    const frame = Array.from(wrap.querySelectorAll<SVGPathElement>(".ipo-hero-bp-line.is-frame"));
-    const ui = Array.from(wrap.querySelectorAll<SVGPathElement>(".ipo-hero-bp-line.is-ui"));
-    const accent = Array.from(wrap.querySelectorAll<SVGPathElement>(".ipo-hero-bp-line.is-accent"));
-    const dim = Array.from(wrap.querySelectorAll<SVGPathElement>(".ipo-hero-bp-line.is-dim"));
-    const dots = Array.from(wrap.querySelectorAll<SVGCircleElement>(".ipo-hero-bp-dot"));
-    const labels = Array.from(wrap.querySelectorAll<SVGTextElement>(".ipo-hero-bp-label"));
-    const trimPaths = [...axis, ...frame, ...ui, ...accent, ...dim];
-
-    // Measure & hide all strokes/dots/labels synchronously BEFORE browser paint
-    // so the completed blueprint never flashes for 1 frame on mount.
-    prepareTrim(trimPaths, 1);
-    gsap.set(grid, { opacity: 0 });
-    if (dots.length) gsap.set(dots, { opacity: 0 });
-    gsap.set(labels, { opacity: 0 });
-    gsap.set(wrap, { opacity: 1, scale: 1 });
-
-    let revealed = false;
-    const tl = gsap.timeline().timeScale(1.7);
-
-    // 1. Subtle charcoal blueprint grid + datum axes fade/trim in
-    tl.to(grid, { opacity: 1, duration: 0.65, stagger: { amount: 0.4 }, ease: "power1.out" }, 0);
-    tl.to(axis, { strokeDashoffset: 0, duration: 1.0, stagger: { amount: 0.35 }, ease: "power2.out" }, 0.1);
-
-    // 2. Outer hardware double-bezel, Side/Bottom profiles & module frames
-    tl.to(frame, { strokeDashoffset: 0, duration: 1.3, stagger: { amount: 0.55 }, ease: "power3.inOut" }, 0.38);
-
-    // 3. Detailed UI layout (Menu rows, LCD, Wheel / Waveform, Speaker grid, VU bars)
-    tl.to(ui, { strokeDashoffset: 0, duration: 1.35, stagger: { amount: 0.75 }, ease: "power2.inOut" }, 0.95);
-    tl.to(accent, { strokeDashoffset: 0, duration: 1.05, stagger: { amount: 0.45 }, ease: "expo.out" }, 1.65);
-
-    // 4. Dimension arrows, crosshairs & CAD labels finish the blueprint
-    tl.to(dim, { strokeDashoffset: 0, duration: 0.9, stagger: { amount: 0.45 }, ease: "power2.out" }, 1.95);
-    if (dots.length) tl.to(dots, { opacity: 1, duration: 0.5, stagger: 0.08, ease: "sine.out" }, 2.25);
-    tl.to(labels, { opacity: 1, duration: 0.65, stagger: { amount: 0.35 }, ease: "power2.out" }, 2.25);
-
-    // 5. Hold completed CAD blueprint briefly so the detail reads, then trigger the 1:1 scanline sweep
-    tl.call(
-      () => {
-        if (!revealed) {
-          revealed = true;
-          revealCbRef.current();
-        }
-      },
-      undefined,
-      3.35,
-    );
-
-    return () => {
-      tl.kill();
-    };
-  }, [sheet, compact]);
-
+// Render both sheet sizes in the initial HTML. CSS selects the viewport
+// and draws normalized paths without waiting for React or measuring the SVG.
+export function HeroBlueprint({ compact = false }: { compact?: boolean }) {
+  const blueprint = useMemo(() => buildHeroPortraitBlueprint(compact), [compact]);
   return (
-    <div
-      ref={wrapRef}
-      className="ipo-hero-bp"
-      data-sheet={sheet}
-      style={{ opacity: 0 }}
-      aria-hidden="true"
-    >
+    <div className="ipo-hero-bp" data-compact={compact} aria-hidden="true">
       <svg
         className="ipo-hero-bp-svg"
         viewBox={blueprint.viewBox}
@@ -373,7 +283,7 @@ export function HeroBlueprint({
       >
         <g className="ipo-hero-bp-paths">
           {blueprint.paths.map((item, i) => (
-            <path key={`p-${i}`} d={item.d} className={`ipo-hero-bp-line is-${item.kind}`} />
+            <path key={`p-${i}`} d={item.d} pathLength={1} className={`ipo-hero-bp-line is-${item.kind}`} />
           ))}
         </g>
         <g className="ipo-hero-bp-dots">
